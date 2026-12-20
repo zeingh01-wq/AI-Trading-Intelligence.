@@ -13,6 +13,7 @@ from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_ba
 from trading_intelligence.position_sizing import ContractSpec
 from trading_intelligence.broker_backtest import run_broker_spec_backtest
 from trading_intelligence.regime_performance import summarize_regime_performance
+from trading_intelligence.walk_forward import evaluate_walk_forward
 
 
 def main():
@@ -32,6 +33,24 @@ def main():
     bt.add_argument("--risk", type=float, default=0.01)
     bt.add_argument("--stop", type=float, default=0.05)
     bt.add_argument("--target", type=float, default=0.10)
+
+    wf = sub.add_parser(
+        "walk-forward", help="run frozen chronological strategy and regime diagnostics"
+    )
+    wf.add_argument("--csv", required=True, help="ordered OHLCV CSV")
+    wf.add_argument("--train-size", type=int, required=True, help="warm-up/training window in candles")
+    wf.add_argument("--test-size", type=int, required=True, help="out-of-sample test window in candles")
+    wf.add_argument("--step-size", type=int, help="fold step; defaults to test-size")
+    wf.add_argument("--strategies", help="comma-separated registry names; defaults to all registered strategies")
+    wf.add_argument("--output", default="walk_forward_summary.json")
+    wf.add_argument("--cash", type=float, default=10000.0)
+    wf.add_argument("--fee", type=float, default=0.001)
+    wf.add_argument("--slippage", type=float, default=0.0005)
+    wf.add_argument("--risk", type=float, default=0.01)
+    wf.add_argument("--stop", type=float, default=0.05)
+    wf.add_argument("--target", type=float, default=0.10)
+    wf.add_argument("--regime-min-sample", type=int, default=30,
+                    help="minimum trades before regime sample is labeled descriptive_only")
 
     inspect = sub.add_parser(
         "inspect-xauusd", help="validate a user-supplied XAUUSD OHLCV CSV"
@@ -124,6 +143,35 @@ def main():
             json.dumps(summary, indent=2, allow_nan=False), encoding="utf-8"
         )
         print(json.dumps(summary, indent=2, allow_nan=False))
+    elif args.command == "walk-forward":
+        candles = load_csv(args.csv)
+        strategy_names = (
+            [name.strip() for name in args.strategies.split(",") if name.strip()]
+            if args.strategies else None
+        )
+        report = evaluate_walk_forward(
+            candles, train_size=args.train_size, test_size=args.test_size,
+            step_size=args.step_size, strategy_names=strategy_names,
+            initial_cash=args.cash, fee_rate=args.fee,
+            slippage_rate=args.slippage, risk_fraction=args.risk,
+            stop_loss_pct=args.stop, take_profit_pct=args.target,
+            regime_min_sample_warning=args.regime_min_sample,
+        )
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(
+            json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        print(json.dumps({
+            "output_file": str(output),
+            "strategies": {
+                name: strategy["aggregate"]
+                for name, strategy in report["strategies"].items()
+            },
+            "fold_count": len(next(iter(report["strategies"].values()))["folds"]),
+            "regime_attribution": "included per fold; causal and diagnostic only",
+            "warning": report["protocol"]["warning"],
+        }, indent=2, allow_nan=False))
     elif args.command == "inspect-xauusd":
         dataset = load_xauusd_csv(args.csv, args.timeframe)
         report = {key: value for key, value in dataset.items() if key != "candles"}
