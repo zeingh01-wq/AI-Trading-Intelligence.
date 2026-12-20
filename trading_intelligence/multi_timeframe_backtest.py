@@ -1,0 +1,142 @@
+"""Cost-aware long/short simulator for multi-timeframe research decisions.
+
+Decisions are made at M5 close and executed no earlier than the next M5 open.
+OHLC ambiguity is resolved against the position (stop first). No leverage,
+swap, broker contract sizing, or live orders are modeled.
+"""
+from datetime import timedelta
+
+from .backtest import BacktestResult, Trade
+from .timeframes import _utc
+
+
+def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
+                                 fee_rate=0.0005, spread_bps=2.0,
+                                 slippage_bps=1.0, risk_fraction=0.01,
+                                 stop_loss_pct=0.005,
+                                 take_profit_pct=0.01):
+    if not candles or len(candles) != len(decisions):
+        raise ValueError("M5 candles and decisions must have the same non-zero length")
+    if initial_cash <= 0 or not 0 <= fee_rate < 1:
+        raise ValueError("Invalid initial cash or fee rate")
+    if spread_bps < 0 or slippage_bps < 0:
+        raise ValueError("Spread and slippage cannot be negative")
+    if not 0 < risk_fraction <= 1 or not 0 < stop_loss_pct < 1 or take_profit_pct <= 0:
+        raise ValueError("Invalid risk, stop-loss, or take-profit setting")
+
+    previous = None
+    for candle, decision in zip(candles, decisions):
+        opened = _utc(candle.timestamp)
+        if previous is not None and opened <= previous:
+            raise ValueError("M5 candles must be strictly chronological")
+        previous = opened
+        if decision.get("action") not in ("BUY", "SELL", "WAIT"):
+            raise ValueError("Decision action must be BUY, SELL, or WAIT")
+        expected_close = opened + timedelta(minutes=5)
+        if _utc(decision["decision_time"]) != expected_close:
+            raise ValueError("Decision timestamp must equal its M5 candle close")
+
+    cash = float(initial_cash)
+    position = None
+    trades, curve = [], []
+    half_spread = spread_bps / 20000.0
+    slippage = slippage_bps / 10000.0
+
+    for index, candle in enumerate(candles):
+        # Decision i-1 is known only after its candle closes.
+        prior_action = decisions[index - 1]["action"] if index > 0 else "WAIT"
+        exited = False
+
+        if position is not None:
+            direction = position["direction"]
+            stop, target = position["stop"], position["target"]
+            exit_price, reason = None, None
+
+            if direction == 1:
+                if candle.open <= stop:
+                    exit_price, reason = candle.open * (1 - half_spread - slippage), "stop_gap"
+                elif candle.open >= target:
+                    exit_price, reason = target * (1 - half_spread - slippage), "take_profit_gap"
+                elif candle.low <= stop:
+                    exit_price, reason = stop * (1 - half_spread - slippage), "stop_loss"
+                elif candle.high >= target:
+                    exit_price, reason = target * (1 - half_spread - slippage), "take_profit"
+                elif prior_action == "SELL":
+                    exit_price, reason = candle.open * (1 - half_spread - slippage), "opposite_signal"
+            else:
+                if candle.open >= stop:
+                    exit_price, reason = candle.open * (1 + half_spread + slippage), "stop_gap"
+                elif candle.open <= target:
+                    exit_price, reason = target * (1 + half_spread + slippage), "take_profit_gap"
+                elif candle.high >= stop:
+                    exit_price, reason = stop * (1 + half_spread + slippage), "stop_loss"
+                elif candle.low <= target:
+                    exit_price, reason = target * (1 + half_spread + slippage), "take_profit"
+                elif prior_action == "BUY":
+                    exit_price, reason = candle.open * (1 + half_spread + slippage), "opposite_signal"
+
+            if exit_price is not None:
+                exit_fee = position["qty"] * exit_price * fee_rate
+                gross_pnl = direction * (exit_price - position["entry"]) * position["qty"]
+                net_pnl = gross_pnl - position["entry_fee"] - exit_fee
+                cash += gross_pnl - exit_fee
+                entry_cost = position["entry"] * position["qty"] + position["entry_fee"]
+                trades.append(Trade(
+                    position["time"], candle.timestamp, position["entry"],
+                    exit_price, position["qty"], net_pnl,
+                    net_pnl / entry_cost * 100, reason
+                ))
+                position = None
+                exited = True
+
+        if position is None and not exited and prior_action in ("BUY", "SELL"):
+            direction = 1 if prior_action == "BUY" else -1
+            entry = candle.open * (1 + direction * (half_spread + slippage))
+            risk_cash = cash * risk_fraction
+            qty_by_risk = risk_cash / (entry * stop_loss_pct)
+            qty_by_cash = cash / (entry * (1 + fee_rate))
+            qty = min(qty_by_risk, qty_by_cash)
+            entry_fee = qty * entry * fee_rate
+            if qty > 0 and entry_fee < cash:
+                cash -= entry_fee
+                if direction == 1:
+                    stop = entry * (1 - stop_loss_pct)
+                    target = entry * (1 + take_profit_pct)
+                else:
+                    stop = entry * (1 + stop_loss_pct)
+                    target = entry * (1 - take_profit_pct)
+                position = {
+                    "direction": direction, "entry": entry, "qty": qty,
+                    "stop": stop, "target": target, "time": candle.timestamp,
+                    "entry_fee": entry_fee,
+                }
+
+        equity = cash
+        if position is not None:
+            equity += position["direction"] * (
+                candle.close - position["entry"]
+            ) * position["qty"]
+        curve.append({"timestamp": candle.timestamp, "equity": equity})
+
+    final_equity = curve[-1]["equity"]
+    peak, max_drawdown = float(initial_cash), 0.0
+    for point in curve:
+        peak = max(peak, point["equity"])
+        if peak > 0:
+            max_drawdown = max(
+                max_drawdown, (peak - point["equity"]) / peak * 100
+            )
+
+    wins = [trade.pnl for trade in trades if trade.pnl > 0]
+    losses = [-trade.pnl for trade in trades if trade.pnl < 0]
+    gross_profit, gross_loss = sum(wins), sum(losses)
+    profit_factor = (
+        gross_profit / gross_loss if gross_loss
+        else (None if gross_profit else 0.0)
+    )
+    return BacktestResult(
+        float(initial_cash), final_equity,
+        (final_equity / initial_cash - 1) * 100,
+        len(wins) / len(trades) * 100 if trades else 0.0,
+        profit_factor, max_drawdown, trades, curve
+    )
