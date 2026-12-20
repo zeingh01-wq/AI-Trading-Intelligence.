@@ -6,6 +6,7 @@ after its close time. Decisions are emitted at the M5 candle close; this module
 does not place or simulate orders.
 """
 from datetime import timedelta
+from bisect import bisect_right
 
 from .indicators import sma
 from .timeframes import _seconds, _utc
