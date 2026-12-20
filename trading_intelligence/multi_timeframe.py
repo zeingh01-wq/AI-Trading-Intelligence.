@@ -23,16 +23,10 @@ def _validate_series(candles, timeframe, label):
     return stamps
 
 
-def _completed_before(candles, stamps, decision_time, timeframe):
+def _completed_count(stamps, decision_time, timeframe):
     interval = _seconds(timeframe)
-    end = decision_time
-    count = 0
-    for stamp in stamps:
-        if stamp + timedelta(seconds=interval) <= end:
-            count += 1
-        else:
-            break
-    return candles[:count]
+    latest_open = decision_time - timedelta(seconds=interval)
+    return bisect_right(stamps, latest_open)
 
 
 def _trend(candles, fast_period, slow_period):
@@ -101,10 +95,14 @@ def analyze_multi_timeframe(h4, h1, m15, m5, *,
     decisions = []
     for index, (candle, opened) in enumerate(zip(m5, m5_times)):
         decision_time = opened + timedelta(minutes=5)
-        h4_done = _completed_before(h4, h4_times, decision_time, "4h")
-        h1_done = _completed_before(h1, h1_times, decision_time, "1h")
-        m15_done = _completed_before(m15, m15_times, decision_time, "15m")
-        m5_done = m5[:index + 1]
+        h4_count = _completed_count(h4_times, decision_time, "4h")
+        h1_count = _completed_count(h1_times, decision_time, "1h")
+        m15_count = _completed_count(m15_times, decision_time, "15m")
+        h4_done = h4[max(0, h4_count - trend_slow):h4_count]
+        h1_done = h1[max(0, h1_count - trend_slow):h1_count]
+        m15_done = m15[max(0, m15_count - breakout_lookback - 1):m15_count]
+        m5_count = index + 1
+        m5_done = m5[max(0, m5_count - trigger_slow - 1):m5_count]
 
         h4_dir, h4_reason = _trend(h4_done, trend_fast, trend_slow)
         h1_dir, h1_reason = _trend(h1_done, trend_fast, trend_slow)
@@ -129,13 +127,13 @@ def analyze_multi_timeframe(h4, h1, m15, m5, *,
             "reason": reason,
             "context": {
                 "H4": {"direction": h4_dir, "reason": h4_reason,
-                       "completed_bars": len(h4_done)},
+                       "completed_bars": h4_count},
                 "H1": {"direction": h1_dir, "reason": h1_reason,
-                       "completed_bars": len(h1_done)},
+                       "completed_bars": h1_count},
                 "M15": {"direction": setup, "reason": setup_reason,
-                        "completed_bars": len(m15_done)},
+                        "completed_bars": m15_count},
                 "M5": {"direction": trigger, "reason": trigger_reason,
-                       "completed_bars": len(m5_done)},
+                       "completed_bars": m5_count},
             },
             "execution_note": (
                 "Research decision at M5 close only; any future simulator must "
