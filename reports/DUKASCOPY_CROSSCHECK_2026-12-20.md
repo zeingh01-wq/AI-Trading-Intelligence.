@@ -14,6 +14,8 @@ The matched-window comparison found a large, time-varying price-level discrepanc
 | Close-price correlation | 0.99610 |
 | Mean absolute close difference | $25.439 |
 | Median absolute close difference | $14.875 |
+| Median absolute difference as % of GetData close | 0.3405% |
+| Project consistency check (threshold 0.1%) | **MISMATCH_DO_NOT_MERGE** |
 | Maximum absolute close difference | $105.61 |
 | Mean signed difference (Dukascopy − GetData) | -$21.255 |
 | Median signed difference | -$13.305 |
