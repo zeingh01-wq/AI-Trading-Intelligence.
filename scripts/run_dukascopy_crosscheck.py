@@ -3,6 +3,7 @@ import csv
 import hashlib
 import json
 import math
+from statistics import median
 import sys
 import urllib.request
 from datetime import timedelta
@@ -84,8 +85,18 @@ def main():
         }
         for month, values in monthly_differences.items()
     }
+    median_abs_difference_pct = median([
+        abs(value) / price * 100
+        for value, price in zip(differences, get_close)
+        if price > 0
+    ])
     price_comparison = {
         "common_timestamps": len(common),
+        "median_absolute_close_difference_pct_of_getdata": median_abs_difference_pct,
+        "feed_consistency_threshold_pct": 0.1,
+        "feed_consistency_status": (
+            "PASS" if median_abs_difference_pct <= 0.1 else "MISMATCH_DO_NOT_MERGE"
+        ),
         "getdata_bars": len(getdata),
         "dukascopy_bars": len(dukascopy),
         "getdata_coverage_pct": len(common) / len(getdata) * 100,
