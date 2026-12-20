@@ -40,6 +40,13 @@ class XauusdCsvTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.load_text(data)
 
+    def test_accepts_case_insensitive_symbol_header(self):
+        data = ("timestamp,open,high,low,close,Symbol\\n"
+                "2025-01-01T00:00:00Z,10,11,9,10,XAUUSD\\n"
+                "2025-01-01T00:05:00Z,10,12,9,11,XAUUSD\\n"
+                "2025-01-01T00:10:00Z,11,13,10,12,XAUUSD\\n")
+        self.assertEqual(self.load_text(data)["symbol"], "XAUUSD")
+
     def test_rejects_misaligned_timestamp(self):
         data = ("timestamp,open,high,low,close\n"
                 "2025-01-01T00:01:00Z,10,11,9,10\n"
