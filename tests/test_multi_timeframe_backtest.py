@@ -67,6 +67,13 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         self.assertEqual(result.trades[0].reason, "entry_bar_stop")
         self.assertLess(result.trades[0].pnl, 0)
 
+    def test_rejects_nonfinite_cost_and_invalid_short_target(self):
+        candles, decisions = fixture([(100, 101, 99, 100)] * 3)
+        with self.assertRaises(ValueError):
+            run_multi_timeframe_backtest(candles, decisions, spread_bps=float("nan"))
+        with self.assertRaises(ValueError):
+            run_multi_timeframe_backtest(candles, decisions, take_profit_pct=1.0)
+
     def test_rejects_nonmatching_decision_time(self):
         candles, decisions = fixture([(100, 101, 99, 100)] * 3)
         decisions[1]["decision_time"] = "2025-01-01T00:06:00+00:00"
