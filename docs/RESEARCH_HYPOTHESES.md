@@ -20,6 +20,12 @@ The project previously identified five broad research families: **Wyckoff**, **S
 | 14 | Machine learning | Logistic mean-reversion classifier | Requires fold-local supervised training |
 | 15 | Machine learning | Logistic volatility-regime filter | Predicts risk regime; must be evaluated as a filter, not a directional oracle |
 
+## Implementation status
+
+- Hypotheses 1–12 are implemented as separate causal signal generators in `trading_intelligence/hypotheses.py` and can be compared independently.
+- Hypotheses 13–15 (machine learning) are cataloged but not yet implemented. They must be trained inside each chronological fold, with scaling and thresholds fit only on that fold's training data.
+- The full-sample comparison output is exploratory and must not be used to select winners. The next gate is fold-local out-of-sample evaluation for each candidate.
+
 ## Evaluation rules
 
 - Each candidate is generated and scored independently first.
