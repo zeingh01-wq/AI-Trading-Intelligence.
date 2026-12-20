@@ -29,10 +29,15 @@ def load_csv(path):
     with Path(path).open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"timestamp", "open", "high", "low", "close"}
-        if not reader.fieldnames or not required.issubset({x.strip().lower() for x in reader.fieldnames}):
-            raise ValueError("CSV must contain timestamp, open, high, low, close columns (volume optional)")
+        headers = {x.strip().lower() for x in reader.fieldnames or []}
+        if "timestamp" not in headers and "datetime" in headers:
+            headers.add("timestamp")
+        if not reader.fieldnames or not required.issubset(headers):
+            raise ValueError("CSV must contain timestamp (or datetime), open, high, low, close columns (volume optional)")
         for line, row in enumerate(reader, start=2):
             row = {str(k).strip().lower(): v for k, v in row.items()}
+            if "timestamp" not in row and "datetime" in row:
+                row["timestamp"] = row["datetime"]
             try:
                 ts = row["timestamp"].strip()
                 parsed_ts = _parse_timestamp(ts)
