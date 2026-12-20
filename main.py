@@ -9,6 +9,7 @@ from trading_intelligence.data import load_csv
 from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.metrics import evaluate_performance
 from trading_intelligence.multi_timeframe import analyze_multi_timeframe
+from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_backtest
 
 
 def main():
@@ -43,7 +44,14 @@ def main():
     mtf.add_argument("--h1", required=True, help="H1 XAUUSD CSV")
     mtf.add_argument("--m15", required=True, help="M15 XAUUSD CSV")
     mtf.add_argument("--m5", required=True, help="M5 XAUUSD CSV")
-    mtf.add_argument("--output", default="xauusd_mtf_decisions.json")
+    mtf.add_argument("--output", default="results_mtf")
+    mtf.add_argument("--cash", type=float, default=10000.0)
+    mtf.add_argument("--fee", type=float, default=0.0005)
+    mtf.add_argument("--spread-bps", type=float, default=2.0)
+    mtf.add_argument("--slippage-bps", type=float, default=1.0)
+    mtf.add_argument("--risk", type=float, default=0.01)
+    mtf.add_argument("--stop", type=float, default=0.005)
+    mtf.add_argument("--target", type=float, default=0.01)
     mtf.add_argument("--trend-fast", type=int, default=10)
     mtf.add_argument("--trend-slow", type=int, default=30)
     mtf.add_argument("--breakout-lookback", type=int, default=20)
@@ -106,24 +114,76 @@ def main():
             trigger_fast=args.trigger_fast,
             trigger_slow=args.trigger_slow,
         )
+        result = run_multi_timeframe_backtest(
+            m5, decisions, initial_cash=args.cash, fee_rate=args.fee,
+            spread_bps=args.spread_bps, slippage_bps=args.slippage_bps,
+            risk_fraction=args.risk, stop_loss_pct=args.stop,
+            take_profit_pct=args.target,
+        )
+        # M5 annualization assumes 23 trading hours per day and 252 days;
+        # users must replace this with the actual broker session calendar.
+        diagnostics = evaluate_performance(result, m5, periods_per_year=252 * 23 * 12)
+        out = Path(args.output)
+        out.mkdir(parents=True, exist_ok=True)
         report = {
             "instrument": "XAUUSD",
             "method": "H4/H1 trend + M15 breakout + M5 fresh crossover",
             "decision_count": len(decisions),
-            "decisions": decisions,
+            "decision_counts": {
+                action: sum(item["action"] == action for item in decisions)
+                for action in ("BUY", "SELL", "WAIT")
+            },
+            "initial_cash": result.initial_cash,
+            "final_equity": result.final_equity,
+            "total_return_pct": result.total_return_pct,
+            "max_drawdown_pct": result.max_drawdown_pct,
+            "closed_trades": len(result.trades),
+            "win_rate_pct": result.win_rate_pct,
+            "profit_factor": result.profit_factor,
+            "performance_diagnostics": diagnostics,
+            "assumptions": {
+                "fee_rate_per_side": args.fee,
+                "spread_bps": args.spread_bps,
+                "slippage_bps_per_side": args.slippage_bps,
+                "risk_fraction": args.risk,
+                "stop_loss_pct": args.stop,
+                "take_profit_pct": args.target,
+                "sharpe_annualization": "252 days x 23 hours x 12 M5 bars; approximate only",
+            },
             "warning": (
-                "Research-only decisions, not trade instructions. No real market "
-                "data is bundled; use verified licensed data and model broker costs."
+                "Research-only historical simulation. No real market data is bundled. "
+                "The simulator omits broker contract sizing, swap, leverage, margin, "
+                "variable spreads, and market impact. No profitability claim is made."
             ),
         }
-        Path(args.output).write_text(
+        (out / "summary.json").write_text(
             json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
         )
+        (out / "decisions.json").write_text(
+            json.dumps(decisions, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        with (out / "trades.csv").open("w", newline="", encoding="utf-8") as handle:
+            rows = result.trade_rows()
+            fields = list(rows[0]) if rows else [
+                "entry_time", "exit_time", "entry_price", "exit_price",
+                "quantity", "pnl", "return_pct", "reason"
+            ]
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        with (out / "equity_curve.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["timestamp", "equity"])
+            writer.writeheader()
+            writer.writerows(result.equity_curve)
         print(json.dumps({
             "instrument": report["instrument"],
-            "decision_count": report["decision_count"],
-            "latest": decisions[-1] if decisions else None,
-            "output": args.output,
+            "decision_counts": report["decision_counts"],
+            "initial_cash": report["initial_cash"],
+            "final_equity": report["final_equity"],
+            "total_return_pct": report["total_return_pct"],
+            "max_drawdown_pct": report["max_drawdown_pct"],
+            "closed_trades": report["closed_trades"],
+            "output_directory": str(out),
             "warning": report["warning"],
         }, indent=2, allow_nan=False))
     else:
