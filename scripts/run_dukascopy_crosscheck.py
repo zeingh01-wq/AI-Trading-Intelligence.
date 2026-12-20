@@ -85,6 +85,29 @@ def main():
         "close_max_absolute_difference": max(abs_differences),
         "close_exact_match_pct": sum(value < 1e-8 for value in abs_differences) / len(abs_differences) * 100,
         "mean_signed_close_difference_dukascopy_minus_getdata": sum(differences) / len(differences),
+        "median_signed_close_difference_dukascopy_minus_getdata": (
+            sorted(differences)[len(differences)//2]
+        ),
+        "getdata_close_min_max": [min(get_close), max(get_close)],
+        "dukascopy_close_min_max": [min(duk_close), max(duk_close)],
+        "first_five_price_pairs": [
+            {
+                "timestamp": common[i].isoformat(),
+                "getdata_close": get_close[i],
+                "dukascopy_bid_close": duk_close[i],
+                "difference": differences[i],
+            }
+            for i in range(min(5, len(common)))
+        ],
+        "last_five_price_pairs": [
+            {
+                "timestamp": common[i].isoformat(),
+                "getdata_close": get_close[i],
+                "dukascopy_bid_close": duk_close[i],
+                "difference": differences[i],
+            }
+            for i in range(max(0, len(common)-5), len(common))
+        ],
     }
 
     m15 = resample_candles(dukascopy, "5m", "15m")
