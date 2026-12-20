@@ -22,6 +22,7 @@ Python 3.10 or newer.
 python -m unittest discover -s tests -v
 python main.py --help
 python main.py backtest --csv data/sample_ohlcv.csv --output results
+python main.py inspect-xauusd --csv XAUUSD_M15.csv --timeframe 15m
 ```
 
-Read `PROJECT_BLUEPRINT.md` for the non-negotiable system design and research gates. See `docs/DATA_FORMAT.md` and `docs/METHODOLOGY.md` before using your own data.
+Read `PROJECT_BLUEPRINT.md` for the non-negotiable system design and research gates. See `docs/DATA_FORMAT.md`, `docs/XAUUSD_IMPORT.md`, `docs/WALK_FORWARD.md`, and `docs/TIMEFRAMES.md` before using your own data. The XAUUSD inspection command validates a manually supplied CSV; it does not download market data.
