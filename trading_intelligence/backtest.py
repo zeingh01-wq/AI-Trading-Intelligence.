@@ -79,6 +79,6 @@ def run_backtest(candles, fast_period=10, slow_period=30, initial_cash=10000.0,
     wins = [t.pnl for t in trades if t.pnl > 0]
     losses = [-t.pnl for t in trades if t.pnl < 0]
     gross_win, gross_loss = sum(wins), sum(losses)
-    pf = gross_win / gross_loss if gross_loss else (float("inf") if gross_win else 0.0)
+    pf = gross_win / gross_loss if gross_loss else (None if gross_win else 0.0)
     return BacktestResult(float(initial_cash), final_equity, (final_equity / initial_cash - 1) * 100,
                           len(wins) / len(trades) * 100 if trades else 0.0, pf, max_dd, trades, curve)
