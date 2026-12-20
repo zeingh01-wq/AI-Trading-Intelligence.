@@ -1,0 +1,43 @@
+name: XAUUSD long-history walk-forward research
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run_xauusd_long_history.py'
+      - 'trading_intelligence/**'
+      - '.github/workflows/xauusd_long_history.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  long-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download XAUUSD M5 bid history from Dukascopy
+        run: |
+          mkdir -p research_output
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2010-01-01 -to 2026-01-01 -t m5 -p bid -f csv -v -df iso -dir research_output -fn dukascopy_xauusd_m5_long --retries 5 --batch-pause 1000 --cache
+          find research_output -maxdepth 1 -type f -name '*dukascopy_xauusd_m5_long*.csv' -print
+          test -s research_output/dukascopy_xauusd_m5_long.csv
+      - name: Run frozen long-history walk-forward research
+        run: python scripts/run_xauusd_long_history.py
+      - name: Upload long-history research report and source data
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-long-history-research
+          path: |
+            research_output/long_history_research_summary.json
+            research_output/dukascopy_xauusd_m5_long.csv
+          if-no-files-found: error
+          retention-days: 30
