@@ -57,8 +57,9 @@ def run_backtest(candles, fast_period=10, slow_period=30, initial_cash=10000.0,
         cross_up = (i > 1 and fast[i-1] is not None and slow[i-1] is not None
                     and fast[i-2] is not None and slow[i-2] is not None
                     and fast[i-1] > slow[i-1] and fast[i-2] <= slow[i-2])
-        cross_down = (i > 0 and fast[i-1] is not None and slow[i-1] is not None
-                      and fast[i-1] < slow[i-1])
+        cross_down = (i > 1 and fast[i-1] is not None and slow[i-1] is not None
+                      and fast[i-2] is not None and slow[i-2] is not None
+                      and fast[i-1] < slow[i-1] and fast[i-2] >= slow[i-2])
 
         if position is not None:
             stop, target = position["stop"], position["target"]
