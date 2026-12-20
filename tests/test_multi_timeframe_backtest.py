@@ -52,6 +52,21 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         self.assertEqual(result.trades[0].reason, "stop_loss")
         self.assertLess(result.trades[0].pnl, 0)
 
+    def test_entry_bar_stop_is_not_ignored(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 112, 94, 100),
+            (100, 101, 99, 100),
+        ])
+        decisions[0]["action"] = "BUY"
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.05, take_profit_pct=.10,
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.assertEqual(result.trades[0].reason, "entry_bar_stop")
+        self.assertLess(result.trades[0].pnl, 0)
+
     def test_rejects_nonmatching_decision_time(self):
         candles, decisions = fixture([(100, 101, 99, 100)] * 3)
         decisions[1]["decision_time"] = "2025-01-01T00:06:00+00:00"
