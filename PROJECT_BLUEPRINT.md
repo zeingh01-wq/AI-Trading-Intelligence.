@@ -42,7 +42,7 @@ The project maintains a research catalogue for the full 15-school knowledge libr
 ## Architecture roadmap
 1. Data foundation: validated OHLCV schema, source/provenance metadata, timeframe alignment, missing-data checks, and offline import.
 2. Indicator and feature layer: transparent calculations with unit tests and no future-data access.
-3. Market-regime and structure layer: explicit, auditable rules for higher-timeframe context and lower-timeframe setups.
+3. Market-regime and structure layer: explicit, auditable rules for higher-timeframe context and lower-timeframe setups. A first causal H4/H1 trend + M15 breakout + M5 trigger baseline now exists; it is a prototype, not a validated edge.
 4. Strategy laboratory: one hypothesis per module, consistent signal interface, and parameter registry.
 5. Backtesting engine: next-bar execution, realistic costs, stop/target handling, position sizing, equity accounting, and detailed trade logs.
 6. Validation laboratory: chronological splits, walk-forward tests, robustness checks, sensitivity analysis, and baseline comparisons.
