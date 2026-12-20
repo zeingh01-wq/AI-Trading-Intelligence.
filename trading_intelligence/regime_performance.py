@@ -1,6 +1,7 @@
 """Descriptive per-entry-regime trade diagnostics.
 
-Trades are assigned to the causal regime known at their entry candle close.
+Trades execute at the entry candle open, so attribution uses the immediately preceding
+completed candle (the signal candle), never the still-forming entry candle.
 This is attribution only: it does not filter, modify, or optimize signals.
 Each regime is treated as a separate diagnostic sub-ledger starting at the
 same stated reference equity; its return/drawdown are not additive portfolio
@@ -18,7 +19,7 @@ def summarize_regime_performance(candles, trades, *, initial_equity=10000.0,
         raise ValueError("min_sample_warning must be positive")
 
     labels = classify_market_regimes(candles)
-    by_timestamp = {str(item["timestamp"]): item["regime"] for item in labels}
+    timestamp_to_index = {str(item["timestamp"]): i for i, item in enumerate(labels)}
     candle_counts = {}
     for item in labels:
         name = item["regime"]
@@ -27,10 +28,13 @@ def summarize_regime_performance(candles, trades, *, initial_equity=10000.0,
     grouped = {}
     unmatched = 0
     for trade in sorted(trades, key=lambda item: str(item.entry_time)):
-        regime = by_timestamp.get(str(trade.entry_time))
-        if regime is None:
+        entry_index = timestamp_to_index.get(str(trade.entry_time))
+        # Entry fills occur at this candle open. Its OHLC close is not yet
+        # known; use only the prior completed candle to avoid look-ahead.
+        if entry_index is None or entry_index == 0:
             unmatched += 1
             continue
+        regime = labels[entry_index - 1]["regime"]
         grouped.setdefault(regime, []).append(float(trade.pnl))
 
     report = {}
@@ -77,7 +81,7 @@ def summarize_regime_performance(candles, trades, *, initial_equity=10000.0,
             ),
         }
     return {
-        "method": "causal regime label at trade entry candle; attribution only",
+        "method": "regime label on immediately preceding completed candle before entry open; attribution only",
         "initial_reference_equity": float(initial_equity),
         "minimum_sample_for_descriptive_label": min_sample_warning,
         "unmatched_trades": unmatched,
