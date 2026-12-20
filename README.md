@@ -57,3 +57,6 @@ The Dukascopy cross-feed research applies an explicit 0.1% median absolute close
 ### Latest research outcome (2026-12-20)
 
 See [the latest XAUUSD research results](reports/XAUUSD_RESEARCH_RESULTS_2026-12-20.md). The current public-sample and Dukascopy tests are negative overall, and the two feeds failed the 0.1% consistency gate. No strategy is approved for live trading.
+
+
+Data-quality diagnostics now include per-feed observed UTC time-gap summaries. They are descriptive only and do not mistake normal gold-market closures for missing tradable candles; a verified session calendar is required before classifying gaps. See [the data-quality gate](docs/DATA_QUALITY_GATE.md).
