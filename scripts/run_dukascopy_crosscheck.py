@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from trading_intelligence.data import _parse_timestamp
-from trading_intelligence.data_quality import assess_feed_consistency
+from trading_intelligence.data_quality import (\n    assess_feed_consistency, summarize_observed_time_gaps,\n)
 from trading_intelligence.hypothesis_comparison import compare_hypotheses
 from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.metrics import evaluate_performance
