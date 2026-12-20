@@ -6,6 +6,7 @@ recomputed from that training window; no test labels or test statistics enter
 training.
 """
 import math
+from datetime import timedelta
 from statistics import median
 
 from .indicators import rsi, sma
@@ -230,21 +231,13 @@ def evaluate_ml_hypotheses_walk_forward(
                         elif probability < probability_high and trend_signals[index] == -1:
                             action = "SELL"
                 previous_probability = probability
+                # Decision is stamped at the close of the completed M5 candle.
                 decisions.append({
                     "decision_time": (
-                        _utc(candles[index].timestamp)
-                        .replace() .isoformat()
-                    ),
+                        _utc(candles[index].timestamp) + timedelta(minutes=5)
+                    ).isoformat(),
                     "action": action,
                 })
-                # Decisions are at candle close, not at its open timestamp.
-                decisions[-1]["decision_time"] = (
-                    _utc(candles[index].timestamp).isoformat()
-                )
-                from datetime import timedelta
-                decisions[-1]["decision_time"] = (
-                    (_utc(candles[index].timestamp) + timedelta(minutes=5)).isoformat()
-                )
 
             test_candles = candles[start:end]
             result = run_multi_timeframe_backtest(
