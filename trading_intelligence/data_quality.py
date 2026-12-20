@@ -126,6 +126,15 @@ def classify_gaps_with_session_calendar(candles, timeframe, calendar):
     weekly = calendar.get("weekly_open_windows_utc")
     if not isinstance(weekly, dict):
         raise ValueError("weekly_open_windows_utc is required")
+    try:
+        valid_from = datetime.fromisoformat(calendar["valid_from_utc"].replace("Z", "+00:00"))
+        valid_to = datetime.fromisoformat(calendar["valid_to_utc"].replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("calendar requires ISO valid_from_utc and valid_to_utc") from exc
+    if valid_from.tzinfo is None or valid_to.tzinfo is None or valid_to <= valid_from:
+        raise ValueError("calendar validity bounds must be timezone-aware and increasing")
+    valid_from = valid_from.astimezone(timezone.utc)
+    valid_to = valid_to.astimezone(timezone.utc)
 
     normalized = {}
     for day_key, windows in weekly.items():
@@ -180,6 +189,8 @@ def classify_gaps_with_session_calendar(candles, timeframe, calendar):
         stamps.append(value.astimezone(timezone.utc))
     if any(stamps[i] <= stamps[i - 1] for i in range(1, len(stamps))):
         raise ValueError("candle timestamps must be strictly increasing")
+    if stamps[0] < valid_from or stamps[-1] >= valid_to:
+        raise ValueError("all candle timestamps must fall within the calendar validity window")
 
     def is_open(stamp):
         if stamp.date().isoformat() in closed_dates:
@@ -214,6 +225,8 @@ def classify_gaps_with_session_calendar(candles, timeframe, calendar):
     return {
         "calendar_source": calendar["source"],
         "timezone": "UTC",
+        "valid_from_utc": valid_from.isoformat(),
+        "valid_to_utc": valid_to.isoformat(),
         "timeframe": timeframe,
         "observed_gap_count": len(gaps),
         "possible_data_gap_count": sum(item["expected_open_bars_absent"] > 0 for item in gaps),
