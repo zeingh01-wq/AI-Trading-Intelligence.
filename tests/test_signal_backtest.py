@@ -12,7 +12,7 @@ class GenericSignalBacktestTests(unittest.TestCase):
 
     def test_signal_executes_on_next_bar_open(self):
         data = self.candles([100, 100, 102, 103, 104])
-        result = run_signal_backtest(data, [0, 1, 0, -1],
+        result = run_signal_backtest(data, [0, 1, 0, -1, 0],
                                      fee_rate=0, slippage_rate=0,
                                      stop_loss_pct=.5, take_profit_pct=2)
         self.assertEqual(len(result.trades), 1)
@@ -25,7 +25,7 @@ class GenericSignalBacktestTests(unittest.TestCase):
             Candle("2025-01-02", 100, 101, 99, 100),
             Candle("2025-01-03", 100, 120, 80, 100),
         ]
-        result = run_signal_backtest(data, [0, 1, 0], fee_rate=0,
+        result = run_signal_backtest(data, [0, 1, 0, 0], fee_rate=0,
                                      slippage_rate=0, stop_loss_pct=.05,
                                      take_profit_pct=.05)
         self.assertEqual(result.trades[0].reason, "stop_loss")
