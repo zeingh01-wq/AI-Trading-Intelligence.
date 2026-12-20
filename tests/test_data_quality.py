@@ -78,7 +78,7 @@ class SessionCalendarGapTests(unittest.TestCase):
             "source": "test schedule fixture",
             "timezone": "UTC",
             "weekly_open_windows_utc": {
-                str(day): [[0, 1260], [1320, 1440]] for day in range(5)
+                str(day): ([[0, 1260]] if day == 4 else [[0, 1260], [1320, 1440]]) for day in range(5)
             },
         }
 
