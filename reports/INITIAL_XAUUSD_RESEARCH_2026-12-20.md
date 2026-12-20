@@ -2,6 +2,10 @@
 
 ## Executive result
 
+**Data caveat:** This initial MTF run used the GetData public sample. A later cross-feed audit found large, time-varying price-level discrepancies versus Dukascopy bid history. This report is specific to the GetData sample and should not be pooled with Dukascopy results. See `DUKASCOPY_CROSSCHECK_2026-12-20.md`.
+
+
+
 **The first H4/H1/M15/M5 baseline did not establish a positive trading edge.** Its full-sample return changes from slightly positive under an optimistic cost case to negative under the base and high cost cases. The frozen walk-forward evaluation is also negative on average and contains very few trades. Do not deploy this rule set.
 
 ## Data and provenance
