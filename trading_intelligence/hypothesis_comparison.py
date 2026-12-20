@@ -27,7 +27,14 @@ def compare_hypotheses(
         signals = generate_hypothesis_signals(candles, name, **params.get(name, {}))
         decisions = []
         for candle, signal in zip(candles, signals):
-            action = "BUY" if signal == 1 else "SELL" if signal == -1 else "WAIT"
+            if signal == 1:
+                action = "BUY"
+            elif signal == -1 and name in ("quant_sma_crossover", "quant_rsi_reversion"):
+                action = "EXIT"
+            elif signal == -1:
+                action = "SELL"
+            else:
+                action = "WAIT"
             decisions.append({
                 "decision_time": (_utc(candle.timestamp) + timedelta(minutes=5)).isoformat(),
                 "action": action,
