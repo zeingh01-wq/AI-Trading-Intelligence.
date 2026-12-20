@@ -1,0 +1,39 @@
+name: XAUUSD public-sample research
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'trading_intelligence/**'
+      - 'scripts/run_public_xauusd_research.py'
+      - '.github/workflows/xauusd_research.yml'
+      - 'README.md'
+  schedule:
+    - cron: '0 9 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download public sample and run cost sensitivity research
+        run: python scripts/run_public_xauusd_research.py
+      - name: Upload research outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-research-results
+          path: |
+            research_output/research_summary.json
+            research_output/decisions.json
+            research_output/*_trades.csv
+            research_output/*_equity.csv
+          if-no-files-found: error
+          retention-days: 30
