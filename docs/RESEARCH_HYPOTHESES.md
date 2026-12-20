@@ -28,6 +28,8 @@ The project previously identified five broad research families: **Wyckoff**, **S
 
 ## Evaluation rules
 
+The twelve rule-based candidates are initially screened as standalone M5 triggers on the same historical series. They are not yet combined with the H4/H1/M15 context layer. The three ML candidates are trained and evaluated in chronological M5 folds. The separate MTF baseline tests the H4/H1/M15/M5 stack. These are distinct experiments and their results must not be mixed as if they shared one strategy definition.
+
 - Each candidate is generated and scored independently first.
 - No ensemble or voting system is allowed until independent out-of-sample results are stable.
 - Parameters are frozen before each test fold; training, feature scaling, and thresholds must use training data only.
