@@ -37,12 +37,12 @@ The public Exness page reports a pip size of 0.01; the project does not automati
 
 ## Backtest policy
 
-- Commission is set to zero only for the selected Standard account.
-- Spread is not assigned a guessed fixed value. Use time-aligned historical bid/ask data when available; otherwise run a clearly labeled spread-sensitivity range and do not call it an exact Exness backtest.
+- Commission defaults to zero for the selected Standard account based on Exness's published Standard terms; verify account-specific terms and override only if they differ.
+- The broker CLI now requires explicit spread and slippage assumptions; no default spread is silently inserted. A fixed spread-bps input is a sensitivity scenario only, not an exact historical Exness spread series. Use time-aligned historical bid/ask data before calling a run broker-calibrated.
 - Slippage must be stressed rather than assumed to be zero.
 - Swaps are currently not modeled by the broker-spec simulator. Avoid claiming overnight PnL is fully broker-accurate until financing is added.
 - The engine remains research-only. No Exness login, account connection, or live order placement is implemented or authorized.
 
 ## Readiness
 
-The account type is selected, but a fully broker-calibrated run is **blocked** until the platform-specific tick value, tick size, lot step, account currency, and appropriate historical spread assumptions are verified. The published contract size, pip size, minimum lot, maximum volume, and zero-commission account rule are not a substitute for those missing fields.
+The account type is selected, but a fully broker-calibrated run is **blocked** until the platform-specific tick value, tick size, lot step, account currency, and appropriate historical spread assumptions are verified. The broker CLI now forces spread and slippage assumptions to be entered explicitly rather than silently using generic defaults. The published contract size, pip size, minimum lot, maximum volume, and zero-commission account rule are not a substitute for those missing fields.
