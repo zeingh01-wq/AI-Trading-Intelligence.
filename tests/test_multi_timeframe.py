@@ -50,6 +50,22 @@ class MultiTimeframeTests(unittest.TestCase):
         self.assertEqual(at_four_hours["context"]["H1"]["completed_bars"], 4)
         self.assertEqual(at_four_hours["context"]["M15"]["completed_bars"], 16)
 
+    def test_unclosed_higher_timeframe_values_cannot_change_early_decision(self):
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        h4 = make_series(start, 8, 240)
+        h1 = make_series(start, 12, 60)
+        m15 = make_series(start, 20, 15)
+        m5 = make_series(start, 12, 5)
+        kwargs = dict(trend_fast=2, trend_slow=3, breakout_lookback=2,
+                      trigger_fast=1, trigger_slow=2)
+        baseline = analyze_multi_timeframe(h4, h1, m15, m5, **kwargs)[0]
+        # These first HTF bars have not closed at the first M5 decision.
+        h4[0] = Candle(h4[0].timestamp, 9000, 9500, 8000, 9200, 1)
+        h1[0] = Candle(h1[0].timestamp, 100, 200, 50, 150, 1)
+        m15[0] = Candle(m15[0].timestamp, 5000, 6000, 4000, 5500, 1)
+        changed = analyze_multi_timeframe(h4, h1, m15, m5, **kwargs)[0]
+        self.assertEqual(changed, baseline)
+
     def test_rejects_unsorted_timeframe_data(self):
         start = datetime(2025, 1, 1, tzinfo=timezone.utc)
         h4 = make_series(start, 4, 240)
