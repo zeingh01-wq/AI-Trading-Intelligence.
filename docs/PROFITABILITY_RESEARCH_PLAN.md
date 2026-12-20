@@ -50,3 +50,7 @@ Report: exact data source and date range; candle count and gaps; parameter prove
 ## Safety boundary
 
 This repository is an offline research and backtesting toolkit. No live orders, broker login, or automatic capital deployment are enabled. No backtest result is a promise or forecast of profit. A strategy must not be promoted because it is the least negative candidate.
+
+## Automated gate
+
+The implementation is documented in [`PROFITABILITY_GATE.md`](PROFITABILITY_GATE.md). It is deliberately fail-closed: missing confidence-bound evidence, inadequate trade count, unstable folds, or negative stressed-cost results cannot pass.
