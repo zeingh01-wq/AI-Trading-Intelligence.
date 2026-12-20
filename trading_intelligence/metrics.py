@@ -50,7 +50,7 @@ def evaluate_performance(result, candles, periods_per_year=252):
         "expectancy_per_trade": expectancy,
         "average_win": avg_win,
         "average_loss": avg_loss,
-        "payoff_ratio": _safe_ratio(avg_win, abs(avg_loss)) if avg_loss is not None else None,
+        "payoff_ratio": _safe_ratio(avg_win, abs(avg_loss)) if avg_win is not None and avg_loss is not None else None,
         "profit_factor": _safe_ratio(gross_profit, gross_loss) if gross_loss else (None if gross_profit else 0.0),
         "win_rate_pct": len(wins) / len(trades) * 100 if trades else 0.0,
         "sharpe_ratio_annualized": sharpe,
