@@ -76,6 +76,46 @@ class MultiTimeframeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyze_multi_timeframe(h4, h1, m15, m5)
 
+
+    def test_decision_exposes_auditable_reason_codes_and_non_probability_evidence(self):
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        result = analyze_multi_timeframe(
+            make_series(start, 8, 240),
+            make_series(start, 12, 60),
+            make_series(start, 20, 15),
+            make_series(start, 12, 5),
+            trend_fast=2, trend_slow=3,
+            breakout_lookback=2, trigger_fast=1, trigger_slow=2,
+        )
+        first = result[0]
+        self.assertEqual(first["action"], "WAIT")
+        self.assertIn("WAIT_INSUFFICIENT_HISTORY", first["reason_codes"])
+        evidence = first["evidence"]
+        self.assertEqual(
+            evidence["bullish_votes"] + evidence["bearish_votes"] +
+            evidence["neutral_votes"], 4
+        )
+        self.assertEqual(evidence["components_total"], 4)
+        self.assertIn("not a probability", evidence["interpretation"])
+
+    def test_buy_and_sell_decisions_require_four_way_alignment(self):
+        start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        result = analyze_multi_timeframe(
+            make_series(start, 8, 240),
+            make_series(start, 12, 60),
+            make_series(start, 20, 15),
+            make_series(start, 60, 5),
+            trend_fast=2, trend_slow=3,
+            breakout_lookback=2, trigger_fast=1, trigger_slow=2,
+        )
+        for item in result:
+            if item["action"] in ("BUY", "SELL"):
+                self.assertEqual(item["evidence"]["strongest_directional_alignment"], 4)
+                self.assertIn(
+                    item["reason_codes"][0],
+                    ("BULLISH_FULL_ALIGNMENT", "BEARISH_FULL_ALIGNMENT")
+                )
+
     def test_rejects_invalid_periods(self):
         with self.assertRaises(ValueError):
             analyze_multi_timeframe([], [], [], [], trend_fast=5, trend_slow=5)
