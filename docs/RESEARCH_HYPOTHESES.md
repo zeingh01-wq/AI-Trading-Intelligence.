@@ -23,8 +23,8 @@ The project previously identified five broad research families: **Wyckoff**, **S
 ## Implementation status
 
 - Hypotheses 1–12 are implemented as separate causal signal generators in `trading_intelligence/hypotheses.py` and can be compared independently.
-- Hypotheses 13–15 (machine learning) are cataloged but not yet implemented. They must be trained inside each chronological fold, with scaling and thresholds fit only on that fold's training data.
-- The full-sample comparison output is exploratory and must not be used to select winners. The next gate is fold-local out-of-sample evaluation for each candidate.
+- Hypotheses 13–15 are implemented as pure-Python logistic classifiers in `trading_intelligence/ml_hypotheses.py`: momentum direction, mean-reversion direction, and volatility-regime filtering. They are trained independently inside each chronological fold; feature scaling and labels are fit using training rows only.
+- The full-sample rule-based comparison output is exploratory and must not be used to select winners. ML results are fold-local but still require an untouched final holdout, adequate trade counts, and robustness across independent data sources.
 
 ## Evaluation rules
 
