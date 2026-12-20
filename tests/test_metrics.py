@@ -15,7 +15,7 @@ class PerformanceMetricsTests(unittest.TestCase):
         report = evaluate_performance(result, candles)
         self.assertEqual(report["closed_trades"], 2)
         self.assertEqual(report["expectancy_per_trade"], 5)
-        self.assertEqual(report["buy_and_hold_return_pct"], 10)
+        self.assertAlmostEqual(report["buy_and_hold_return_pct"], 10)
         self.assertEqual(report["no_trade_return_pct"], 0)
         self.assertIsNotNone(report["sharpe_ratio_annualized"])
 
