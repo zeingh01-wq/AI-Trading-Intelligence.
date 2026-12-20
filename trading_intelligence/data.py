@@ -1,8 +1,10 @@
-"""CSV loading and candle validation."""
+"""CSV loading and candle validation with chronological UTC ordering."""
 import csv
+import math
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+
 
 @dataclass(frozen=True)
 class Candle:
@@ -13,8 +15,17 @@ class Candle:
     close: float
     volume: float = 0.0
 
+
+def _parse_timestamp(value):
+    parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    # Treat naive timestamps consistently as UTC; preserve source text for display.
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
 def load_csv(path):
-    candles = []
+    candles, sortable_times = [], []
     with Path(path).open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         required = {"timestamp", "open", "high", "low", "close"}
@@ -24,17 +35,20 @@ def load_csv(path):
             row = {str(k).strip().lower(): v for k, v in row.items()}
             try:
                 ts = row["timestamp"].strip()
-                # Accept ISO dates/timestamps; preserve original text for reporting.
-                datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                parsed_ts = _parse_timestamp(ts)
                 o, h, l, c = (float(row[k]) for k in ("open", "high", "low", "close"))
                 v = float(row.get("volume") or 0)
-            except (ValueError, TypeError, KeyError) as exc:
+            except (ValueError, TypeError, KeyError, OverflowError) as exc:
                 raise ValueError(f"Invalid data on CSV line {line}: {exc}") from exc
-            if min(o, h, l, c, v) < 0 or l > min(o, c) or h < max(o, c) or h < l:
+            values = (o, h, l, c, v)
+            if not all(math.isfinite(x) for x in values):
+                raise ValueError(f"Non-finite OHLCV value on CSV line {line}")
+            if min(o, h, l, c) <= 0 or v < 0 or l > min(o, c) or h < max(o, c) or h < l:
                 raise ValueError(f"Invalid OHLCV values on CSV line {line}")
             candles.append(Candle(ts, o, h, l, c, v))
+            sortable_times.append(parsed_ts)
     if len(candles) < 3:
         raise ValueError("At least 3 valid candles are required")
-    if any(candles[i].timestamp <= candles[i-1].timestamp for i in range(1, len(candles))):
-        raise ValueError("Candles must be strictly ordered by timestamp")
+    if any(sortable_times[i] <= sortable_times[i-1] for i in range(1, len(sortable_times))):
+        raise ValueError("Candles must be strictly ordered by timestamp (UTC)")
     return candles
