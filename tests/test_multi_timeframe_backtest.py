@@ -32,9 +32,11 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
             candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
             stop_loss_pct=.10, take_profit_pct=.50,
         )
-        self.assertEqual(len(result.trades), 0)  # position remains open
+        self.assertEqual(len(result.trades), 1)  # final position is liquidated
+        self.assertEqual(result.trades[0].reason, "end_of_data")
         self.assertGreater(result.equity_curve[1]["equity"], 10000)
         self.assertGreater(result.equity_curve[1]["equity"], result.initial_cash)
+        self.assertEqual(result.final_cash, result.equity_curve[-1]["equity"])
 
     def test_exit_action_closes_long_without_opening_short(self):
         candles, decisions = fixture([
@@ -83,6 +85,22 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         self.assertEqual(len(result.trades), 1)
         self.assertEqual(result.trades[0].reason, "entry_bar_stop")
         self.assertLess(result.trades[0].pnl, 0)
+
+    def test_open_short_is_liquidated_at_final_close(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 101, 99, 100),
+            (100, 101, 99, 98),
+        ])
+        decisions[0]["action"] = "SELL"
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.10, take_profit_pct=.50,
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.assertEqual(result.trades[0].reason, "end_of_data")
+        self.assertGreater(result.trades[0].pnl, 0)
+        self.assertEqual(result.final_cash, result.equity_curve[-1]["equity"])
 
     def test_rejects_nonfinite_cost_and_invalid_short_target(self):
         candles, decisions = fixture([(100, 101, 99, 100)] * 3)
