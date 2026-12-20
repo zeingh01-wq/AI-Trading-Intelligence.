@@ -229,7 +229,7 @@ def evaluate_ml_hypotheses_walk_forward(
                         if probability < probability_high and trend_signals[index] == 1:
                             action = "BUY"
                         elif probability < probability_high and trend_signals[index] == -1:
-                            action = "SELL"
+                            action = "EXIT"
                 previous_probability = probability
                 # Decision is stamped at the close of the completed M5 candle.
                 decisions.append({
