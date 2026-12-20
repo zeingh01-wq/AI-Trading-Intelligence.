@@ -9,7 +9,7 @@
 - Entry/exit fills include configurable half-spread and slippage; fees are charged on both sides.
 - Stops and targets are checked on every M5 candle. If the OHLC range could touch both, the adverse stop is applied first.
 - Gaps through stops are filled at the worse open. Target gaps are conservatively filled at the target.
-- Opposite decisions close an existing position; the simulator does not reverse on the same bar.
+- Opposite BUY/SELL decisions close an existing position; the simulator does not reverse on the same bar. An explicit EXIT action closes an existing position without opening a short when flat.
 - Positions still open at the end are marked to market, not silently liquidated.
 
 ## Explicit limitations
