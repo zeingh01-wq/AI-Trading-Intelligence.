@@ -62,3 +62,8 @@ No gate implies guaranteed future performance. The current SMA/RSI prototype is 
 ## Broker-spec execution gate
 
 The broker-aware backtest must not be run with guessed specifications. The selected broker/account is now Exness Standard. Official public facts recorded in `docs/EXNESS_STANDARD_XAUUSD.md` include XAUUSD contract size, pip size, min/max volume, and zero Standard commission. The user's platform/account must still establish account currency, actual tick size and tick value in that currency, lot step, historical bid/ask spread, swaps, and applicable margin schedule. The current model still omits margin, leverage, swaps, variable spreads, and partial fills; passing software tests does not validate broker fidelity or establish a trading edge.
+
+
+## Statistical uncertainty and final holdout
+
+The long-history runner reserves the latest chronological 20% of the dataset as RESERVED_NOT_EVALUATED; all development walk-forward and descriptive metrics use only the first 80%. The final segment is to be opened once only after candidate, parameters, costs, and analysis are frozen. A circular moving-block bootstrap estimates the confidence interval from ordered net holdout trade PnL; predeclared block-length sensitivity is mandatory. See docs/FINAL_HOLDOUT_PROTOCOL.md and docs/CONFIDENCE_INTERVALS.md. The 15 rule/ML candidates are simplified proxies, statically catalogued in docs/HYPOTHESIS_AUDIT.md, and remain unapproved.
