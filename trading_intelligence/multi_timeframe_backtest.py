@@ -37,8 +37,8 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
         if previous is not None and opened <= previous:
             raise ValueError("M5 candles must be strictly chronological")
         previous = opened
-        if decision.get("action") not in ("BUY", "SELL", "WAIT"):
-            raise ValueError("Decision action must be BUY, SELL, or WAIT")
+        if decision.get("action") not in ("BUY", "SELL", "EXIT", "WAIT"):
+            raise ValueError("Decision action must be BUY, SELL, EXIT, or WAIT")
         expected_close = opened + timedelta(minutes=5)
         if _utc(decision["decision_time"]) != expected_close:
             raise ValueError("Decision timestamp must equal its M5 candle close")
@@ -68,7 +68,7 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
                     exit_price, reason = stop * (1 - half_spread - slippage), "stop_loss"
                 elif candle.high >= target:
                     exit_price, reason = target * (1 - half_spread - slippage), "take_profit"
-                elif prior_action == "SELL":
+                elif prior_action in ("SELL", "EXIT"):
                     exit_price, reason = candle.open * (1 - half_spread - slippage), "opposite_signal"
             else:
                 if candle.open >= stop:
@@ -79,7 +79,7 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
                     exit_price, reason = stop * (1 + half_spread + slippage), "stop_loss"
                 elif candle.low <= target:
                     exit_price, reason = target * (1 + half_spread + slippage), "take_profit"
-                elif prior_action == "BUY":
+                elif prior_action in ("BUY", "EXIT"):
                     exit_price, reason = candle.open * (1 + half_spread + slippage), "opposite_signal"
 
             if exit_price is not None:
