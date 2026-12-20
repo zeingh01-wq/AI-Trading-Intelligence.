@@ -1,0 +1,45 @@
+name: XAUUSD Dukascopy cross-feed validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run_dukascopy_crosscheck.py'
+      - 'trading_intelligence/**'
+      - '.github/workflows/xauusd_dukascopy_crosscheck.yml'
+  schedule:
+    - cron: '0 10 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crosscheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download matching XAUUSD M5 bid candles from Dukascopy
+        run: |
+          mkdir -p research_output
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2026-03-26 -to 2026-09-26 -t m5 -p bid -f csv -v -df iso -dir research_output -fn dukascopy_xauusd_m5 --retries 3 --batch-pause 1000 --cache
+      - name: Compare feeds and run frozen research suite
+        run: python scripts/run_dukascopy_crosscheck.py
+      - name: Upload cross-feed research reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-dukascopy-crosscheck
+          path: |
+            research_output/dukascopy_crosscheck_summary.json
+            research_output/dukascopy_rule_hypotheses.json
+            research_output/dukascopy_ml_walk_forward.json
+            research_output/dukascopy_mtf_walk_forward.json
+          if-no-files-found: error
+          retention-days: 30
