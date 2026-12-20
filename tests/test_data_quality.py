@@ -77,6 +77,8 @@ class SessionCalendarGapTests(unittest.TestCase):
         return {
             "source": "test schedule fixture",
             "timezone": "UTC",
+            "valid_from_utc": "2026-12-01T00:00:00Z",
+            "valid_to_utc": "2027-01-01T00:00:00Z",
             "weekly_open_windows_utc": {
                 str(day): ([[0, 1260]] if day == 4 else [[0, 1260], [1320, 1440]]) for day in range(5)
             },
@@ -105,6 +107,11 @@ class SessionCalendarGapTests(unittest.TestCase):
         data = self.make(["2026-12-21T10:00:00Z", "2026-12-21T10:20:00Z"])
         result = classify_gaps_with_session_calendar(data, "5m", calendar)
         self.assertEqual(result["session_closure_consistent_count"], 1)
+ 
+    def test_rejects_timestamps_outside_profile_validity(self):
+        data = self.make(["2026-11-30T23:55:00Z", "2026-12-01T00:05:00Z"])
+        with self.assertRaises(ValueError):
+            classify_gaps_with_session_calendar(data, "5m", self.calendar())
 
     def test_rejects_non_utc_or_overlapping_calendar(self):
         calendar = self.calendar()
