@@ -36,6 +36,23 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         self.assertGreater(result.equity_curve[1]["equity"], 10000)
         self.assertGreater(result.equity_curve[1]["equity"], result.initial_cash)
 
+    def test_exit_action_closes_long_without_opening_short(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 102, 99, 101),
+            (101, 102, 100, 101),
+            (101, 102, 100, 101),
+        ])
+        decisions[0]["action"] = "BUY"
+        decisions[1]["action"] = "EXIT"
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.10, take_profit_pct=.50,
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.assertEqual(result.trades[0].reason, "opposite_signal")
+        self.assertEqual(result.trades[0].exit_price, 101)
+
     def test_short_stop_is_applied_on_adverse_move(self):
         candles, decisions = fixture([
             (100, 101, 99, 100),
