@@ -8,6 +8,7 @@ from trading_intelligence.backtest import run_backtest
 from trading_intelligence.data import load_csv
 from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.metrics import evaluate_performance
+from trading_intelligence.multi_timeframe import analyze_multi_timeframe
 
 
 def main():
@@ -34,6 +35,20 @@ def main():
     inspect.add_argument("--csv", required=True)
     inspect.add_argument("--timeframe", required=True, choices=["5m", "15m", "1h", "4h", "1d"])
     inspect.add_argument("--output", default="xauusd_data_quality.json")
+
+    mtf = sub.add_parser(
+        "analyze-xauusd", help="run causal H4/H1/M15/M5 research alignment"
+    )
+    mtf.add_argument("--h4", required=True, help="H4 XAUUSD CSV")
+    mtf.add_argument("--h1", required=True, help="H1 XAUUSD CSV")
+    mtf.add_argument("--m15", required=True, help="M15 XAUUSD CSV")
+    mtf.add_argument("--m5", required=True, help="M5 XAUUSD CSV")
+    mtf.add_argument("--output", default="xauusd_mtf_decisions.json")
+    mtf.add_argument("--trend-fast", type=int, default=10)
+    mtf.add_argument("--trend-slow", type=int, default=30)
+    mtf.add_argument("--breakout-lookback", type=int, default=20)
+    mtf.add_argument("--trigger-fast", type=int, default=5)
+    mtf.add_argument("--trigger-slow", type=int, default=13)
 
     args = parser.parse_args()
     if args.command == "backtest":
@@ -78,6 +93,39 @@ def main():
             json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
         )
         print(json.dumps(report, indent=2, allow_nan=False))
+    elif args.command == "analyze-xauusd":
+        h4 = load_xauusd_csv(args.h4, "4h")["candles"]
+        h1 = load_xauusd_csv(args.h1, "1h")["candles"]
+        m15 = load_xauusd_csv(args.m15, "15m")["candles"]
+        m5 = load_xauusd_csv(args.m5, "5m")["candles"]
+        decisions = analyze_multi_timeframe(
+            h4, h1, m15, m5,
+            trend_fast=args.trend_fast,
+            trend_slow=args.trend_slow,
+            breakout_lookback=args.breakout_lookback,
+            trigger_fast=args.trigger_fast,
+            trigger_slow=args.trigger_slow,
+        )
+        report = {
+            "instrument": "XAUUSD",
+            "method": "H4/H1 trend + M15 breakout + M5 fresh crossover",
+            "decision_count": len(decisions),
+            "decisions": decisions,
+            "warning": (
+                "Research-only decisions, not trade instructions. No real market "
+                "data is bundled; use verified licensed data and model broker costs."
+            ),
+        }
+        Path(args.output).write_text(
+            json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        print(json.dumps({
+            "instrument": report["instrument"],
+            "decision_count": report["decision_count"],
+            "latest": decisions[-1] if decisions else None,
+            "output": args.output,
+            "warning": report["warning"],
+        }, indent=2, allow_nan=False))
     else:
         parser.print_help()
 
