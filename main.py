@@ -12,6 +12,7 @@ from trading_intelligence.multi_timeframe import analyze_multi_timeframe
 from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_backtest
 from trading_intelligence.position_sizing import ContractSpec
 from trading_intelligence.broker_backtest import run_broker_spec_backtest
+from trading_intelligence.regime_performance import summarize_regime_performance
 
 
 def main():
@@ -170,6 +171,9 @@ def main():
             "win_rate_pct": result.win_rate_pct,
             "profit_factor": result.profit_factor,
             "performance_diagnostics": diagnostics,
+            "per_regime_trade_attribution": summarize_regime_performance(
+                m5, result.trades, initial_equity=args.cash
+            ),
             "assumptions": {
                 "fee_rate_per_side": args.fee,
                 "spread_bps": args.spread_bps,
@@ -268,6 +272,9 @@ def main():
             "win_rate_pct": result.win_rate_pct,
             "profit_factor": result.profit_factor,
             "performance_diagnostics": diagnostics,
+            "per_regime_trade_attribution": summarize_regime_performance(
+                m5, result.trades, initial_equity=args.cash
+            ),
             "contract_spec": raw_spec,
             "cost_assumptions": {
                 "spread_bps_full": args.spread_bps,
