@@ -17,7 +17,7 @@ def candles(count):
 
 
 class RegimePerformanceTests(unittest.TestCase):
-    def test_trade_is_attributed_to_entry_candle_regime(self):
+    def test_trade_uses_prior_completed_signal_candle_regime(self):
         data = candles(80)
         trades = [
             SimpleNamespace(entry_time=data[-1].timestamp, pnl=10.0),
@@ -28,6 +28,29 @@ class RegimePerformanceTests(unittest.TestCase):
         self.assertEqual(trend["trades"], 2)
         self.assertEqual(trend["net_pnl"], 5.0)
         self.assertEqual(trend["return_pct_of_reference_equity"], 0.5)
+
+
+    def test_entry_candle_future_ohlc_cannot_change_trade_attribution(self):
+        data = candles(80)
+        trade = SimpleNamespace(entry_time=data[-1].timestamp, pnl=10.0)
+        baseline = summarize_regime_performance(data, [trade])
+        changed = list(data)
+        changed[-1] = Candle(
+            data[-1].timestamp, data[-1].open, data[-1].high + 500,
+            data[-1].low - 500, data[-1].close, data[-1].volume
+        )
+        after_entry_open = summarize_regime_performance(changed, [trade])
+        self.assertEqual(
+            baseline["regimes"]["trend_up"]["trades"],
+            after_entry_open["regimes"]["trend_up"]["trades"],
+        )
+
+    def test_first_candle_entry_is_unmatched_without_prior_signal_bar(self):
+        data = candles(80)
+        result = summarize_regime_performance(
+            data, [SimpleNamespace(entry_time=data[0].timestamp, pnl=2.0)]
+        )
+        self.assertEqual(result["unmatched_trades"], 1)
 
     def test_small_sample_is_explicitly_inconclusive(self):
         data = candles(80)
