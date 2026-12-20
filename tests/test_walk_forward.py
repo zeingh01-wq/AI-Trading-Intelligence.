@@ -37,6 +37,29 @@ class WalkForwardEvaluationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_walk_forward(self.candles(20), 5, 4, step_size=0)
 
+    def test_each_fold_includes_causal_regime_attribution(self):
+        data = self.candles(80)
+        report = evaluate_walk_forward(
+            data, train_size=30, test_size=10, step_size=10,
+            strategy_names=["breakout"], fee_rate=0, slippage_rate=0,
+            regime_min_sample_warning=2,
+        )
+        folds = report["strategies"]["breakout"]["folds"]
+        self.assertTrue(folds)
+        for fold in folds:
+            attribution = fold["per_regime_trade_attribution"]
+            self.assertIn("regimes", attribution)
+            self.assertEqual(attribution["minimum_sample_for_descriptive_label"], 2)
+            self.assertEqual(attribution["unmatched_trades"], 0)
+        self.assertTrue(report["protocol"]["regime_labels_use_only_causal_history_through_each_test_end"])
+        self.assertTrue(report["protocol"]["regime_attribution_is_fold_local_and_does_not_filter_trades"])
+
+    def test_rejects_invalid_regime_sample_threshold(self):
+        with self.assertRaises(ValueError):
+            evaluate_walk_forward(self.candles(30), 10, 5,
+                                  strategy_names=["breakout"],
+                                  regime_min_sample_warning=0)
+
 
 if __name__ == "__main__":
     unittest.main()
