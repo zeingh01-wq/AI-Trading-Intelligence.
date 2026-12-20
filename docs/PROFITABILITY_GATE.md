@@ -24,3 +24,12 @@ final holdout, does not establish verified Exness execution costs/feed parity,
 and does not provide a dependence-aware lower confidence bound for expectancy.
 Walk-forward folds are useful diagnostics but are not silently relabeled as the
 final holdout. The workflow therefore cannot authorize paper or live trading.
+
+
+## Dependence-aware confidence interval
+
+The project now provides a circular moving-block bootstrap for ordered net trade PnL in [CONFIDENCE_INTERVALS.md](CONFIDENCE_INTERVALS.md). It preserves contiguous trade blocks and returns expectancy_ci_lower_bound. Only calculate this from the combined, genuinely untouched final-holdout trade sequence, with block length and sensitivity settings predeclared. The helper does not correct multiple-testing bias or a contaminated holdout.
+
+## Final holdout reservation
+
+The long-history workflow now reserves the latest chronological 20% and labels it RESERVED_NOT_EVALUATED. Development walk-forward and descriptive strategy metrics use only the first 80%. See [FINAL_HOLDOUT_PROTOCOL.md](FINAL_HOLDOUT_PROTOCOL.md). A reservation is not an evaluation; the profitability gate remains NOT_EVALUABLE until a frozen candidate is tested once on that segment with broker-representative costs and complete statistical evidence.
