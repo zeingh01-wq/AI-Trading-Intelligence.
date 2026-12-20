@@ -21,7 +21,7 @@ def fixture(prices, action="WAIT"):
 
 class BrokerSpecBacktestTests(unittest.TestCase):
     def setUp(self):
-        self.spec = ContractSpec(100, .01, 1.0, .01, .01, 10.0)
+        self.spec = ContractSpec(100, .01, .01, .01, .01, 10.0)
 
     def test_requires_explicit_contract_spec(self):
         candles, decisions = fixture([(2000, 2001, 1999, 2000)] * 3, "BUY")
@@ -53,7 +53,7 @@ class BrokerSpecBacktestTests(unittest.TestCase):
             (2001, 2002, 2000, 2001),
             (2001, 2002, 2000, 2001),
         ], "BUY")
-        larger = ContractSpec(100, .01, 2.0, .01, .01, 10.0)
+        larger = ContractSpec(100, .01, .02, .01, .01, 10.0)
         a = run_broker_spec_backtest(
             candles, decisions, contract_spec=self.spec, spread_bps=0,
             slippage_bps=0, stop_loss_pct=.05, take_profit_pct=.50,
