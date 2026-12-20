@@ -89,7 +89,7 @@ class SessionCalendarGapTests(unittest.TestCase):
         self.assertEqual(result["possible_data_gap_count"], 0)
 
     def test_gap_during_open_session_is_flagged(self):
-        data = self.make(["2026-12-21T20:55:00Z", "2026-12-21T21:15:00Z"])
+        data = self.make(["2026-12-21T20:40:00Z", "2026-12-21T21:00:00Z"])
         result = classify_gaps_with_session_calendar(data, "5m", self.calendar())
         self.assertEqual(result["possible_data_gap_count"], 1)
         self.assertEqual(result["gaps"][0]["expected_open_bars_absent"], 3)
