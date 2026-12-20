@@ -17,6 +17,7 @@ from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.metrics import evaluate_performance
 from trading_intelligence.multi_timeframe import analyze_multi_timeframe
 from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_backtest
+from trading_intelligence.multi_timeframe_walk_forward import evaluate_multi_timeframe_walk_forward
 from trading_intelligence.timeframes import inspect_candle_gaps, resample_candles
 
 
@@ -49,6 +50,13 @@ def main():
     h4 = resample_candles(m5, "5m", "4h")
 
     decisions = analyze_multi_timeframe(h4, h1, m15, m5)
+    walk_forward = evaluate_multi_timeframe_walk_forward(
+        h4, h1, m15, m5, warmup_size=8000,
+        test_size=5000, step_size=5000,
+        fee_rate=0.0005, spread_bps=2.0, slippage_bps=1.0,
+        risk_fraction=0.01, stop_loss_pct=0.005,
+        take_profit_pct=0.01,
+    )
     action_counts = {
         action: sum(item["action"] == action for item in decisions)
         for action in ("BUY", "SELL", "WAIT")
@@ -134,6 +142,7 @@ def main():
             "annualization_assumption": "252 days x 23 hours x 12 M5 bars; approximate",
         },
         "cost_sensitivity": results,
+        "walk_forward_base_cost": walk_forward,
         "limitations": [
             "The free public sample is a short evaluation window, not the full history.",
             "The source is a third-party historical sample; it may differ from the user's broker feed.",
