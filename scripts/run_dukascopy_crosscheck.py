@@ -71,6 +71,19 @@ def main():
     differences = [b-a for a, b in zip(get_close, duk_close)]
     abs_differences = sorted(abs(value) for value in differences)
     median_abs = abs_differences[len(abs_differences)//2]
+    monthly_differences = {}
+    for stamp, difference in zip(common, differences):
+        month = stamp.strftime("%Y-%m")
+        monthly_differences.setdefault(month, []).append(difference)
+    monthly_summary = {
+        month: {
+            "bars": len(values),
+            "mean_signed_difference": sum(values) / len(values),
+            "median_signed_difference": sorted(values)[len(values)//2],
+            "mean_absolute_difference": sum(abs(value) for value in values) / len(values),
+        }
+        for month, values in monthly_differences.items()
+    }
     price_comparison = {
         "common_timestamps": len(common),
         "getdata_bars": len(getdata),
@@ -108,6 +121,7 @@ def main():
             }
             for i in range(max(0, len(common)-5), len(common))
         ],
+        "monthly_difference_summary": monthly_summary,
     }
 
     m15 = resample_candles(dukascopy, "5m", "15m")
