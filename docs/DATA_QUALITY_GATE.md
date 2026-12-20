@@ -46,3 +46,16 @@ The unit tests cover daily breaks, open-session missing bars, weekend closure, e
 Exness provides an instrument-hours schedule that can be generated for a selected symbol, date range, and timezone, including known holidays and daylight-saving changes. It states that its trading servers use UTC+0 and notes that XAUUSD is usually closed during forex rollover. Source: https://get.exness.help/hc/en-us/articles/4405235684498-Instrument-trading-hours
 
 This schedule is relevant only to a future Exness-specific execution dataset. It must not be used to classify Dukascopy public-feed timestamps.
+
+
+### Date-bounded Dukascopy XAU/USD 2026 summer profile
+
+A reference-only JSON profile is stored at `config/session_calendars/dukascopy_xauusd_2026_us_dst_profile.json`. It records the published summer daily break (21:00–22:00 UTC), Sunday weekly opening, Friday weekly close, and an explicit validity window ending when Dukascopy announced the 2026 bullion winter schedule would begin on 1 November 2026.
+
+Dukascopy's 30 October 2026 notice explicitly says bullions move to the winter schedule on 1 November, while its regular trading-hours page publishes the XAU/USD summer/winter break times. Sources:
+- https://www.dukascopy.com/swiss/english/home/
+- https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/
+
+The profile is intentionally marked `holiday_exceptions_status: NOT_COMPLETE`, `safe_to_classify_as_complete_calendar: false`, and `use_in_cross_feed_report: false`. Dukascopy's regular-hours page notes special US-holiday unavailability, and the official Trading Breaks Calendar provides date-specific exceptions but warns those schedules may change. Those exact exceptions have not yet been transcribed into this profile. Therefore it is a documented schedule reference, not an active complete calendar and not a basis for calling every flagged gap a missing-data event.
+
+The classifier now requires `valid_from_utc` and `valid_to_utc`, and rejects candles outside the selected profile's date range. This prevents a summer profile from being applied silently to winter data. The profile is not applied to Exness data.
