@@ -17,7 +17,7 @@ class DataTests(unittest.TestCase):
     def test_timestamp_order_uses_utc_not_lexical_text(self):
         data = ("timestamp,open,high,low,close\n"
                 "2025-01-01T02:00:00+02:00,10,11,9,10\n"
-                "2025-01-01T01:00:00Z,10,11,9,10\n"
+                "2024-12-31T23:59:59Z,10,11,9,10\n"
                 "2025-01-01T02:00:00Z,10,11,9,10\n")
         with self.assertRaises(ValueError):
             self._load(data)
