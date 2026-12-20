@@ -21,7 +21,8 @@ def load_xauusd_csv(path, timeframe, expected_symbol="XAUUSD"):
         fields = {name.strip().lower() for name in reader.fieldnames}
         if "symbol" in fields:
             for row_number, row in enumerate(reader, start=2):
-                symbol = (row.get("symbol") or "").strip().upper()
+                normalized_row = {str(key).strip().lower(): value for key, value in row.items()}
+                symbol = (normalized_row.get("symbol") or "").strip().upper()
                 if symbol != expected_symbol.upper():
                     raise ValueError(
                         f"Unexpected symbol on CSV line {row_number}: {symbol or 'empty'}; "
