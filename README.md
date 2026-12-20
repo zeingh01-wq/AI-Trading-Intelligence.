@@ -47,3 +47,8 @@ python main.py analyze-xauusd-broker \
 ```
 
 The JSON must contain exactly these fields, populated from the selected broker's official XAUUSD instrument sheet: `contract_size`, `tick_size`, `tick_value_per_lot`, `lot_step`, `min_lot`, and `max_lot`. Tick value must already be denominated in the account currency. No example broker values or defaults are supplied. See `docs/BROKER_SPEC_BACKTEST.md` for accounting assumptions and limitations. This path still does not model margin, leverage, swaps, or variable spreads and cannot place orders.
+
+
+### Market data quality gate
+
+The Dukascopy cross-feed research applies an explicit 0.1% median absolute close-difference gate. A `MISMATCH_DO_NOT_MERGE` result blocks pooling the feeds; independent single-feed research remains separately labeled. See [Market feed consistency gate](docs/DATA_QUALITY_GATE.md).
