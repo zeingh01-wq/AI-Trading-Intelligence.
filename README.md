@@ -23,6 +23,7 @@ Python 3.10 or newer.
 python -m unittest discover -s tests -v
 python main.py --help
 python main.py backtest --csv data/sample_ohlcv.csv --output results
+python main.py walk-forward --csv data/sample_ohlcv.csv --train-size 500 --test-size 200 --strategies sma_crossover,rsi_reversion,breakout --output results/walk_forward.json
 python main.py inspect-xauusd --csv XAUUSD_M15.csv --timeframe 15m
 python main.py analyze-xauusd --h4 XAUUSD_H4.csv --h1 XAUUSD_H1.csv --m15 XAUUSD_M15.csv --m5 XAUUSD_M5.csv --output results_mtf
 ```
