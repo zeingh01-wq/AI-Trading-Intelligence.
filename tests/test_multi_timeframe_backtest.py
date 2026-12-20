@@ -23,7 +23,7 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
     def test_buy_decision_executes_at_next_open(self):
         candles, decisions = fixture([
             (100, 101, 99, 100),
-            (101, 102, 100, 101),
+            (101, 103, 100, 102),
             (102, 103, 101, 102),
             (103, 104, 102, 103),
         ])
