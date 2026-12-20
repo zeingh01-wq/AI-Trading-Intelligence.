@@ -13,3 +13,14 @@ A candidate passes only when all of the following are evidenced:
 The combined-holdout return, expectancy, and profit factor must be calculated from the combined chronological holdout trade/equity series. Do not add or average fold returns to manufacture an aggregate metric. The confidence interval is intentionally not calculated by this helper: its statistical method, resampling unit, and assumptions must be documented separately.
 
 Missing evidence results in FAIL, never an optimistic default. A PASS is a research acceptance result only and does not authorize paper or live trading.
+
+
+## Current public-sample workflow status
+
+The automated public-sample research report now includes a separate
+`profitability_gate` object with status `NOT_EVALUABLE`. This is deliberate:
+the downloaded sample is exploratory, does not provide a separately frozen
+final holdout, does not establish verified Exness execution costs/feed parity,
+and does not provide a dependence-aware lower confidence bound for expectancy.
+Walk-forward folds are useful diagnostics but are not silently relabeled as the
+final holdout. The workflow therefore cannot authorize paper or live trading.
