@@ -2,6 +2,8 @@
 
 ## Overall conclusion
 
+**Data caveat:** This initial screening used the GetData public sample. A later matched-window audit found large, time-varying price-level differences versus Dukascopy bid data. Treat this report as a screening of that one source only; do not combine it with the Dukascopy series. See `DUKASCOPY_CROSSCHECK_2026-12-20.md`.
+
 **No candidate in this initial research run demonstrated a robust positive edge. Do not use any of these results for live trading.**
 
 The test uses one third-party six-month M5 sample. Twelve rule-based hypotheses were screened over the full sample under common costs. Three logistic ML candidates were evaluated with five chronological folds. The multi-timeframe baseline was also evaluated in five frozen-rule folds.
