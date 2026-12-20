@@ -32,7 +32,8 @@ def load_xauusd_csv(path, timeframe, expected_symbol="XAUUSD"):
     candles = load_csv(path)
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         for row_number, row in enumerate(csv.DictReader(handle), start=2):
-            stamp = (row.get("timestamp") or "").strip()
+            normalized_row = {str(key).strip().lower(): value for key, value in row.items()}
+            stamp = (normalized_row.get("timestamp") or normalized_row.get("datetime") or "").strip()
             parsed = _parse_timestamp(stamp)
             # ISO strings without an offset are accepted by generic CSV loading,
             # but are ambiguous for instrument-specific market data.
