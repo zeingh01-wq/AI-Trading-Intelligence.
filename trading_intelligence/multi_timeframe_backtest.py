@@ -5,6 +5,7 @@ OHLC ambiguity is resolved against the position (stop first). No leverage,
 swap, broker contract sizing, or live orders are modeled.
 """
 from datetime import timedelta
+import math
 
 from .backtest import BacktestResult, Trade
 from .timeframes import _utc
@@ -17,12 +18,18 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
                                  take_profit_pct=0.01):
     if not candles or len(candles) != len(decisions):
         raise ValueError("M5 candles and decisions must have the same non-zero length")
+    numeric = (initial_cash, fee_rate, spread_bps, slippage_bps,
+               risk_fraction, stop_loss_pct, take_profit_pct)
+    if not all(math.isfinite(float(value)) for value in numeric):
+        raise ValueError("All simulator parameters must be finite numbers")
     if initial_cash <= 0 or not 0 <= fee_rate < 1:
         raise ValueError("Invalid initial cash or fee rate")
     if spread_bps < 0 or slippage_bps < 0:
         raise ValueError("Spread and slippage cannot be negative")
-    if not 0 < risk_fraction <= 1 or not 0 < stop_loss_pct < 1 or take_profit_pct <= 0:
-        raise ValueError("Invalid risk, stop-loss, or take-profit setting")
+    if spread_bps / 20000.0 + slippage_bps / 10000.0 >= 1:
+        raise ValueError("Combined spread and slippage must be below 100%")
+    if not 0 < risk_fraction <= 1 or not 0 < stop_loss_pct < 1 or not 0 < take_profit_pct < 1:
+        raise ValueError("Risk, stop-loss, and take-profit percentages must be between 0 and 1")
 
     previous = None
     for candle, decision in zip(candles, decisions):
