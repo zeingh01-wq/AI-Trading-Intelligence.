@@ -122,10 +122,45 @@ def analyze_multi_timeframe(h4, h1, m15, m5, *,
             action = "WAIT"
             reason = "timeframes_not_fully_aligned"
 
+        directions = (h4_dir, h1_dir, setup, trigger)
+        bullish_votes = directions.count(1)
+        bearish_votes = directions.count(-1)
+        neutral_votes = directions.count(0)
+        evidence_score = max(bullish_votes, bearish_votes)
+        reason_codes = []
+        if action == "BUY":
+            reason_codes.append("BULLISH_FULL_ALIGNMENT")
+        elif action == "SELL":
+            reason_codes.append("BEARISH_FULL_ALIGNMENT")
+        else:
+            if any(code == "insufficient_history" for code in
+                   (h4_reason, h1_reason, setup_reason, trigger_reason)):
+                reason_codes.append("WAIT_INSUFFICIENT_HISTORY")
+            if h4_dir and h1_dir and h4_dir != h1_dir:
+                reason_codes.append("WAIT_HIGHER_TIMEFRAME_CONFLICT")
+            if setup == 0:
+                reason_codes.append("WAIT_NO_M15_BREAKOUT")
+            if trigger == 0:
+                reason_codes.append("WAIT_NO_M5_TRIGGER")
+            if not reason_codes:
+                reason_codes.append("WAIT_PARTIAL_ALIGNMENT")
+
         decisions.append({
             "decision_time": decision_time.isoformat(),
             "action": action,
             "reason": reason,
+            "reason_codes": reason_codes,
+            "evidence": {
+                "bullish_votes": bullish_votes,
+                "bearish_votes": bearish_votes,
+                "neutral_votes": neutral_votes,
+                "strongest_directional_alignment": evidence_score,
+                "components_total": 4,
+                "interpretation": (
+                    "Rule-agreement count only; not a probability, calibrated "
+                    "confidence, or estimate of future profitability."
+                ),
+            },
             "context": {
                 "H4": {"direction": h4_dir, "reason": h4_reason,
                        "completed_bars": h4_count},
