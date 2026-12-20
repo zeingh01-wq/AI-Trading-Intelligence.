@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from trading_intelligence.data import _parse_timestamp
+from trading_intelligence.data_quality import assess_feed_consistency
 from trading_intelligence.hypothesis_comparison import compare_hypotheses
 from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.metrics import evaluate_performance
@@ -90,13 +91,13 @@ def main():
         for value, price in zip(differences, get_close)
         if price > 0
     ])
+    feed_gate = assess_feed_consistency(median_abs_difference_pct, 0.1)
     price_comparison = {
         "common_timestamps": len(common),
         "median_absolute_close_difference_pct_of_getdata": median_abs_difference_pct,
-        "feed_consistency_threshold_pct": 0.1,
-        "feed_consistency_status": (
-            "PASS" if median_abs_difference_pct <= 0.1 else "MISMATCH_DO_NOT_MERGE"
-        ),
+        "feed_consistency_threshold_pct": feed_gate["threshold_pct"],
+        "feed_consistency_status": feed_gate["status"],
+        "may_merge_feeds": feed_gate["may_merge_feeds"],
         "getdata_bars": len(getdata),
         "dukascopy_bars": len(dukascopy),
         "getdata_coverage_pct": len(common) / len(getdata) * 100,
@@ -183,6 +184,13 @@ def main():
             },
         },
         "cross_feed_price_comparison": price_comparison,
+        "data_quality_gate": {
+            **feed_gate,
+            "policy": (
+                "A mismatch blocks merging or cross-feed pooling. Each source may "
+                "still be researched independently with its own costs and results."
+            ),
+        },
         "dukascopy_data": {
             "m5_bars": len(dukascopy),
             "m15_bars_resampled": len(m15),
@@ -233,6 +241,7 @@ def main():
     )
     print(json.dumps({
         "cross_feed": price_comparison,
+        "data_quality_gate": report["data_quality_gate"],
         "dukascopy_mtf": report["multi_timeframe_full_sample"],
         "mtf_walk_forward": mtf_walk_forward["aggregate"],
         "rule_based": {
