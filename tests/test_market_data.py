@@ -24,6 +24,14 @@ class XauusdCsvTests(unittest.TestCase):
         self.assertEqual(result["quality"]["rows"], 3)
         self.assertEqual(result["quality"]["gap_count"], 0)
 
+    def test_accepts_datetime_alias_used_by_public_dataset(self):
+        data = ("datetime,open,high,low,close,volume\n"
+                "2025-01-01T00:00:00+00:00,10,11,9,10,5\n"
+                "2025-01-01T00:05:00+00:00,10,12,9,11,6\n"
+                "2025-01-01T00:10:00+00:00,11,13,10,12,7\n")
+        result = self.load_text(data)
+        self.assertEqual(result["quality"]["rows"], 3)
+
     def test_rejects_timezone_naive_timestamps(self):
         data = ("timestamp,open,high,low,close\n"
                 "2025-01-01T00:00:00,10,11,9,10\n"
