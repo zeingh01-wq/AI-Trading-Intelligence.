@@ -1,6 +1,11 @@
 import unittest
+from datetime import datetime, timezone
 
-from trading_intelligence.data_quality import assess_feed_consistency
+from trading_intelligence.data import Candle
+from trading_intelligence.data_quality import (
+    assess_feed_consistency,
+    summarize_observed_time_gaps,
+)
 
 
 class FeedConsistencyGateTests(unittest.TestCase):
@@ -26,6 +31,41 @@ class FeedConsistencyGateTests(unittest.TestCase):
                     assess_feed_consistency(value)
         with self.assertRaises(ValueError):
             assess_feed_consistency(0.1, 0)
+
+
+class ObservedGapDiagnosticsTests(unittest.TestCase):
+    def make(self, seconds):
+        return [
+            Candle(
+                datetime.fromtimestamp(value, timezone.utc).isoformat(),
+                100, 101, 99, 100, 1,
+            )
+            for value in seconds
+        ]
+
+    def test_describes_gaps_without_claiming_they_are_missing_data(self):
+        data = self.make([0, 300, 3600, 3600 + 300, 4 * 86400])
+        result = summarize_observed_time_gaps(data, "5m")
+        self.assertEqual(result["observed_gap_count"], 2)
+        self.assertEqual(result["duration_bucket_counts"]["over_30_minutes_to_6_hours"], 1)
+        self.assertEqual(result["duration_bucket_counts"]["over_72_hours"], 1)
+        self.assertIn("not distinguished", result["interpretation"])
+
+    def test_exact_interval_gap_estimate_is_reported(self):
+        result = summarize_observed_time_gaps(self.make([0, 900]), "5m")
+        self.assertEqual(result["largest_gaps"][0]["estimated_missing_bars_if_continuous"], 2)
+
+    def test_irregular_interval_does_not_claim_missing_bar_count(self):
+        result = summarize_observed_time_gaps(self.make([0, 700]), "5m")
+        self.assertIsNone(result["largest_gaps"][0]["estimated_missing_bars_if_continuous"])
+
+    def test_rejects_unordered_timestamps(self):
+        with self.assertRaises(ValueError):
+            summarize_observed_time_gaps(self.make([300, 0]), "5m")
+
+    def test_rejects_invalid_timeframe(self):
+        with self.assertRaises(ValueError):
+            summarize_observed_time_gaps(self.make([0, 300]), "0m")
 
 
 if __name__ == "__main__":
