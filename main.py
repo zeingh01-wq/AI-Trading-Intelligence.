@@ -10,6 +10,8 @@ from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.metrics import evaluate_performance
 from trading_intelligence.multi_timeframe import analyze_multi_timeframe
 from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_backtest
+from trading_intelligence.position_sizing import ContractSpec
+from trading_intelligence.broker_backtest import run_broker_spec_backtest
 
 
 def main():
@@ -57,6 +59,30 @@ def main():
     mtf.add_argument("--breakout-lookback", type=int, default=20)
     mtf.add_argument("--trigger-fast", type=int, default=5)
     mtf.add_argument("--trigger-slow", type=int, default=13)
+
+    broker = sub.add_parser(
+        "analyze-xauusd-broker",
+        help="run XAUUSD research using explicit broker contract/tick/lot specifications",
+    )
+    broker.add_argument("--h4", required=True)
+    broker.add_argument("--h1", required=True)
+    broker.add_argument("--m15", required=True)
+    broker.add_argument("--m5", required=True)
+    broker.add_argument("--contract-spec-json", required=True,
+                        help="JSON file with exact broker ContractSpec fields")
+    broker.add_argument("--output", default="results_xauusd_broker")
+    broker.add_argument("--cash", type=float, default=10000.0)
+    broker.add_argument("--risk", type=float, default=0.01)
+    broker.add_argument("--stop", type=float, default=0.005)
+    broker.add_argument("--target", type=float, default=0.01)
+    broker.add_argument("--spread-bps", type=float, default=2.0)
+    broker.add_argument("--slippage-bps", type=float, default=1.0)
+    broker.add_argument("--commission-per-lot-per-side", type=float, required=True)
+    broker.add_argument("--trend-fast", type=int, default=10)
+    broker.add_argument("--trend-slow", type=int, default=30)
+    broker.add_argument("--breakout-lookback", type=int, default=20)
+    broker.add_argument("--trigger-fast", type=int, default=5)
+    broker.add_argument("--trigger-slow", type=int, default=13)
 
     args = parser.parse_args()
     if args.command == "backtest":
@@ -179,6 +205,101 @@ def main():
             "instrument": report["instrument"],
             "decision_counts": report["decision_counts"],
             "initial_cash": report["initial_cash"],
+            "final_equity": report["final_equity"],
+            "total_return_pct": report["total_return_pct"],
+            "max_drawdown_pct": report["max_drawdown_pct"],
+            "closed_trades": report["closed_trades"],
+            "output_directory": str(out),
+            "warning": report["warning"],
+        }, indent=2, allow_nan=False))
+    elif args.command == "analyze-xauusd-broker":
+        raw_spec = json.loads(Path(args.contract_spec_json).read_text(encoding="utf-8"))
+        required_spec_fields = {
+            "contract_size", "tick_size", "tick_value_per_lot",
+            "lot_step", "min_lot", "max_lot",
+        }
+        if set(raw_spec) != required_spec_fields:
+            raise ValueError(
+                "Contract spec JSON must contain exactly: "
+                + ", ".join(sorted(required_spec_fields))
+            )
+        contract_spec = ContractSpec(**raw_spec)
+        contract_spec.validate()
+        h4 = load_xauusd_csv(args.h4, "4h")["candles"]
+        h1 = load_xauusd_csv(args.h1, "1h")["candles"]
+        m15 = load_xauusd_csv(args.m15, "15m")["candles"]
+        m5 = load_xauusd_csv(args.m5, "5m")["candles"]
+        decisions = analyze_multi_timeframe(
+            h4, h1, m15, m5,
+            trend_fast=args.trend_fast,
+            trend_slow=args.trend_slow,
+            breakout_lookback=args.breakout_lookback,
+            trigger_fast=args.trigger_fast,
+            trigger_slow=args.trigger_slow,
+        )
+        result = run_broker_spec_backtest(
+            m5, decisions, contract_spec=contract_spec,
+            initial_equity=args.cash, risk_fraction=args.risk,
+            stop_loss_pct=args.stop, take_profit_pct=args.target,
+            spread_bps=args.spread_bps, slippage_bps=args.slippage_bps,
+            commission_per_lot_per_side=args.commission_per_lot_per_side,
+        )
+        diagnostics = evaluate_performance(
+            result, m5, periods_per_year=252 * 23 * 12
+        )
+        out = Path(args.output)
+        out.mkdir(parents=True, exist_ok=True)
+        rows = result.trade_rows()
+        report = {
+            "instrument": "XAUUSD",
+            "execution_model": "explicit_broker_contract_tick_value_and_lots",
+            "decision_counts": {
+                action: sum(item["action"] == action for item in decisions)
+                for action in ("BUY", "SELL", "WAIT")
+            },
+            "initial_equity": result.initial_equity,
+            "final_equity": result.final_equity,
+            "total_return_pct": result.total_return_pct,
+            "max_drawdown_pct": result.max_drawdown_pct,
+            "closed_trades": len(result.trades),
+            "win_rate_pct": result.win_rate_pct,
+            "profit_factor": result.profit_factor,
+            "performance_diagnostics": diagnostics,
+            "contract_spec": raw_spec,
+            "cost_assumptions": {
+                "spread_bps_full": args.spread_bps,
+                "slippage_bps_per_side": args.slippage_bps,
+                "commission_per_lot_per_side": args.commission_per_lot_per_side,
+            },
+            "warning": (
+                "Research-only. Verify contract and costs against the selected "
+                "broker's official XAUUSD specification. Margin, leverage, swaps, "
+                "variable spreads, and partial fills are not modeled. No live orders."
+            ),
+        }
+        (out / "summary.json").write_text(
+            json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        (out / "decisions.json").write_text(
+            json.dumps(decisions, indent=2, allow_nan=False), encoding="utf-8"
+        )
+        with (out / "trades.csv").open("w", newline="", encoding="utf-8") as handle:
+            fields = list(rows[0]) if rows else [
+                "entry_time", "exit_time", "entry_price", "exit_price",
+                "quantity", "pnl", "return_pct", "reason"
+            ]
+            writer = csv.DictWriter(handle, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        with (out / "equity_curve.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["timestamp", "equity"])
+            writer.writeheader()
+            writer.writerows(result.equity_curve)
+        print(json.dumps({
+            "instrument": report["instrument"],
+            "execution_model": report["execution_model"],
+            "decision_counts": report["decision_counts"],
+            "initial_equity": report["initial_equity"],
             "final_equity": report["final_equity"],
             "total_return_pct": report["total_return_pct"],
             "max_drawdown_pct": report["max_drawdown_pct"],
