@@ -75,9 +75,12 @@ def main():
     broker.add_argument("--risk", type=float, default=0.01)
     broker.add_argument("--stop", type=float, default=0.005)
     broker.add_argument("--target", type=float, default=0.01)
-    broker.add_argument("--spread-bps", type=float, default=2.0)
-    broker.add_argument("--slippage-bps", type=float, default=1.0)
-    broker.add_argument("--commission-per-lot-per-side", type=float, required=True)
+    broker.add_argument("--spread-bps", type=float, required=True,
+                        help="explicit full-spread sensitivity assumption; not a live/historical Exness spread")
+    broker.add_argument("--slippage-bps", type=float, required=True,
+                        help="explicit per-side slippage stress assumption")
+    broker.add_argument("--commission-per-lot-per-side", type=float, default=0.0,
+                        help="Exness Standard published commission is zero; override only if your account terms differ")
     broker.add_argument("--trend-fast", type=int, default=10)
     broker.add_argument("--trend-slow", type=int, default=30)
     broker.add_argument("--breakout-lookback", type=int, default=20)
