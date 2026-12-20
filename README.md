@@ -24,4 +24,4 @@ python main.py --help
 python main.py backtest --csv data/sample_ohlcv.csv --output results
 ```
 
-See `docs/DATA_FORMAT.md` and `docs/METHODOLOGY.md` before using your own data.
+Read `PROJECT_BLUEPRINT.md` for the non-negotiable system design and research gates. See `docs/DATA_FORMAT.md` and `docs/METHODOLOGY.md` before using your own data.
