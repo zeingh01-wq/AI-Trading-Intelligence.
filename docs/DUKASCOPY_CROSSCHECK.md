@@ -11,6 +11,6 @@ It calculates exact timestamp overlap, coverage, close-price correlation, absolu
 - The GetData sample's upstream provider is not fully documented here. A cross-feed price comparison is a useful consistency check, but not proof of independent venues.
 - Only exact common UTC candle-open timestamps are compared.
 - This workflow does not commit raw data to the repository; it uploads summary reports as a 30-day artifact.
-- The output is research-only. It does not authorize live trading or establish a profitable edge.
+- The output is research-only. It does not authorize live trading or establish a profitable edge. A first matched-window audit found a large, time-varying price discrepancy between the GetData sample and Dukascopy bid candles; the two series are therefore flagged as non-interchangeable and must not be concatenated or pooled without resolving the cause. High correlation alone does not make price levels equivalent.
 
 Run manually from GitHub Actions → `XAUUSD Dukascopy cross-feed validation` → `Run workflow`, or let the weekly schedule refresh the cross-check.
