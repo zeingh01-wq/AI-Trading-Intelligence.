@@ -50,6 +50,14 @@ Buy-and-hold price return over the sample was -7.109%, before any trading costs.
 
 The fold trade count is too small for a reliable statistical conclusion. One positive fold does not establish an edge.
 
+| Fold | Test period (UTC) | Trades | Return | Max drawdown | Profit factor |
+|---:|---|---:|---:|---:|---:|
+| 1 | 2026-05-07 to 2026-06-02 | 3 | +1.137% | 1.245% | 2.818 |
+| 2 | 2026-06-02 to 2026-06-26 | 3 | -0.367% | 2.076% | 0.703 |
+| 3 | 2026-06-26 to 2026-07-22 | 1 | -0.620% | 0.620% | 0.000 |
+| 4 | 2026-07-22 to 2026-08-18 | 2 | -1.235% | 1.473% | 0.000 |
+| 5 | 2026-08-18 to 2026-09-11 | 0 | 0.000% | 0.000% | 0.000 |
+
 ## Decision
 
 **Research baseline only — not approved for live use.**
