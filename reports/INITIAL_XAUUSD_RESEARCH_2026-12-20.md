@@ -52,7 +52,7 @@ The fold trade count is too small for a reliable statistical conclusion. One pos
 
 ## Decision
 
-<badge>Research baseline only</badge>
+**Research baseline only — not approved for live use.**
 
 This version is a useful end-to-end engineering test, not a final trading brain. The current result is insufficient to recommend the strategy. Do not connect it to a live account.
 
