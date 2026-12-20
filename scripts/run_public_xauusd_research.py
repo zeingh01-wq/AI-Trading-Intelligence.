@@ -164,6 +164,8 @@ def main():
             "Cost scenarios are assumptions, not verified broker quotes.",
             "No XAUUSD contract size, tick value, margin, swap, leverage, or market impact is modeled.",
             "A historical backtest does not prove future profitability.",
+            "Rule-based hypothesis full-sample comparisons are exploratory and are not out-of-sample rankings.",
+            "ML models are fold-local, but still need a final untouched holdout and independent-source replication.",
         ],
     }
     (out / "research_summary.json").write_text(
@@ -187,6 +189,17 @@ def main():
                 "win_rate_pct", "profit_factor"
             )}
             for key, value in results.items()
+        },
+        "rule_based_hypotheses": {
+            key: {metric: value[metric] for metric in (
+                "total_return_pct", "max_drawdown_pct", "closed_trades",
+                "win_rate_pct", "profit_factor"
+            )}
+            for key, value in hypothesis_comparison["hypotheses"].items()
+        },
+        "ml_walk_forward": {
+            key: value["aggregate"]
+            for key, value in ml_walk_forward["models"].items()
         },
         "output": str(out),
     }, indent=2, allow_nan=False))
