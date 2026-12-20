@@ -83,7 +83,7 @@ class SessionCalendarGapTests(unittest.TestCase):
         }
 
     def test_gap_inside_declared_daily_closure_is_not_called_missing(self):
-        data = self.make(["2026-12-21T20:55:00Z", "2026-12-21T22:05:00Z"])
+        data = self.make(["2026-12-21T20:55:00Z", "2026-12-21T22:00:00Z"])
         result = classify_gaps_with_session_calendar(data, "5m", self.calendar())
         self.assertEqual(result["session_closure_consistent_count"], 1)
         self.assertEqual(result["possible_data_gap_count"], 0)
@@ -95,7 +95,7 @@ class SessionCalendarGapTests(unittest.TestCase):
         self.assertEqual(result["gaps"][0]["expected_open_bars_absent"], 3)
 
     def test_weekend_closure_is_not_called_missing(self):
-        data = self.make(["2026-12-25T20:55:00Z", "2026-12-28T00:05:00Z"])
+        data = self.make(["2026-12-25T20:55:00Z", "2026-12-28T00:00:00Z"])
         result = classify_gaps_with_session_calendar(data, "5m", self.calendar())
         self.assertEqual(result["session_closure_consistent_count"], 1)
 
