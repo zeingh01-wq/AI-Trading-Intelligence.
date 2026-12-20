@@ -109,9 +109,32 @@ def smc_displacement_fvg(candles, range_window=20, displacement_factor=1.5):
     return signals
 
 
-def smc_bos_choch(candles, lookback=20):
-    """Simplified rolling swing break; not a discretionary market-structure label."""
-    return breakout_signals(candles, lookback)
+def smc_bos_choch(candles, lookback=50, swing_radius=3):
+    """Break of the latest confirmed pivot; a mechanical structure proxy."""
+    _validate_windows(lookback)
+    if swing_radius <= 0 or lookback <= swing_radius * 2:
+        raise ValueError("lookback must exceed twice the positive swing_radius")
+    signals = [0] * len(candles)
+    for i in range(lookback, len(candles)):
+        start = max(0, i - lookback)
+        confirmed_highs, confirmed_lows = [], []
+        # A pivot is usable only after its right-side confirmation candles exist.
+        for pivot in range(start + swing_radius, i - swing_radius):
+            left = candles[pivot-swing_radius:pivot]
+            right = candles[pivot+1:pivot+swing_radius+1]
+            if all(candles[pivot].high > item.high for item in left + right):
+                confirmed_highs.append((pivot, candles[pivot].high))
+            if all(candles[pivot].low < item.low for item in left + right):
+                confirmed_lows.append((pivot, candles[pivot].low))
+        if not confirmed_highs or not confirmed_lows:
+            continue
+        swing_high = confirmed_highs[-1][1]
+        swing_low = confirmed_lows[-1][1]
+        if candles[i-1].close <= swing_high < candles[i].close:
+            signals[i] = 1
+        elif candles[i-1].close >= swing_low > candles[i].close:
+            signals[i] = -1
+    return signals
 
 
 def volume_vwap_reclaim(candles, lookback=20):
