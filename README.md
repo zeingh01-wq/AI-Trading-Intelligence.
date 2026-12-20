@@ -30,3 +30,19 @@ python main.py analyze-xauusd --h4 XAUUSD_H4.csv --h1 XAUUSD_H1.csv --m15 XAUUSD
 Read `PROJECT_BLUEPRINT.md` for the non-negotiable system design and research gates. See `docs/DATA_FORMAT.md`, `docs/XAUUSD_IMPORT.md`, `docs/WALK_FORWARD.md`, and `docs/TIMEFRAMES.md` before using your own data. The XAUUSD inspection command validates a manually supplied CSV; the multi-timeframe command produces causal H4/H1/M15/M5 research decisions. Neither command downloads market data or places trades. See `reports/DUKASCOPY_CROSSCHECK_2026-12-20.md` for the cross-feed audit and Dukascopy rerun, and `docs/DUKASCOPY_CROSSCHECK.md` for the second-feed validation workflow. See `reports/HYPOTHESIS_SCREENING_2026-12-20.md` for the first fifteen-hypothesis results and `reports/INITIAL_XAUUSD_RESEARCH_2026-12-20.md` for the MTF baseline report. See `docs/RESEARCH_HYPOTHESES.md`, `docs/MULTI_TIMEFRAME.md`, `docs/MULTI_TIMEFRAME_BACKTEST.md`, and `docs/PUBLIC_DATA_RESEARCH.md` for the rules, assumptions, data attribution, and reproducible public-sample research workflow. GitHub Actions can run a public XAUUSD sample analysis and publish a results artifact. The MTF command runs a simplified cost-aware long/short historical simulation; it is not calibrated to a broker contract.
 
 Broker-explicit risk sizing research utility: see `docs/POSITION_SIZING.md` and `trading_intelligence/position_sizing.py`. It requires manually verified broker contract/tick specifications and is not yet integrated into the backtest engine.
+
+
+## Broker-spec-aware XAUUSD research
+
+A separate command now supports contract-aware lot sizing and tick-value PnL. It refuses to run without an explicit broker specification JSON and an explicit commission assumption:
+
+```bash
+python main.py analyze-xauusd-broker \
+  --h4 XAUUSD_H4.csv --h1 XAUUSD_H1.csv \
+  --m15 XAUUSD_M15.csv --m5 XAUUSD_M5.csv \
+  --contract-spec-json broker_xauusd_spec.json \
+  --commission-per-lot-per-side 0.0 \
+  --output results_broker
+```
+
+The JSON must contain exactly these fields, populated from the selected broker's official XAUUSD instrument sheet: `contract_size`, `tick_size`, `tick_value_per_lot`, `lot_step`, `min_lot`, and `max_lot`. Tick value must already be denominated in the account currency. No example broker values or defaults are supplied. See `docs/BROKER_SPEC_BACKTEST.md` for accounting assumptions and limitations. This path still does not model margin, leverage, swaps, or variable spreads and cannot place orders.
