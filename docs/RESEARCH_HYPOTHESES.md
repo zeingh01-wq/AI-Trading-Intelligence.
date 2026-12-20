@@ -13,8 +13,8 @@ The project previously identified five broad research families: **Wyckoff**, **S
 | 7 | Volume / Market Profile | Tick-volume VWAP reclaim | Tick-volume-weighted price, not exchange VWAP |
 | 8 | Volume / Market Profile | Relative tick-volume breakout | Tick-volume spike + range breakout |
 | 9 | Volume / Market Profile | Tick-volume-weighted close-bin POC reversion | Approximate POC proxy; not a true price-at-volume profile |
-| 10 | Quantitative | SMA trend crossover | Existing independent baseline |
-| 11 | Quantitative | RSI threshold recovery | Existing independent mean-reversion baseline |
+| 10 | Quantitative | SMA trend crossover | BUY on bullish cross; bearish cross is EXIT, not short entry |
+| 11 | Quantitative | RSI threshold recovery | BUY on oversold recovery; overbought recovery is EXIT, not short entry |
 | 12 | Quantitative | Prior-window breakout | Existing independent momentum baseline |
 | 13 | Machine learning | Logistic next-horizon momentum classifier | Requires fold-local supervised training |
 | 14 | Machine learning | Logistic mean-reversion classifier | Requires fold-local supervised training |
