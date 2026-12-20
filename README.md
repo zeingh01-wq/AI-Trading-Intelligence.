@@ -52,3 +52,8 @@ The JSON must contain exactly these fields, populated from the selected broker's
 ### Market data quality gate
 
 The Dukascopy cross-feed research applies an explicit 0.1% median absolute close-difference gate. A `MISMATCH_DO_NOT_MERGE` result blocks pooling the feeds; independent single-feed research remains separately labeled. See [Market feed consistency gate](docs/DATA_QUALITY_GATE.md).
+
+
+### Latest research outcome (2026-12-20)
+
+See [the latest XAUUSD research results](reports/XAUUSD_RESEARCH_RESULTS_2026-12-20.md). The current public-sample and Dukascopy tests are negative overall, and the two feeds failed the 0.1% consistency gate. No strategy is approved for live trading.
