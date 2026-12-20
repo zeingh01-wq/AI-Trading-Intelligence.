@@ -5,6 +5,7 @@ A free, local-first research and backtesting toolkit for learning and testing tr
 ## Features
 - Read OHLCV candles from CSV files.
 - Calculate simple moving averages and RSI.
+- Compare 12 independent Wyckoff, SMC/ICT, tick-volume/Market Profile proxy, and quantitative hypotheses separately.
 - Backtest a moving-average crossover strategy.
 - Apply fees and slippage.
 - Simulate stop-loss and take-profit exits using only information available at each candle.
@@ -26,4 +27,4 @@ python main.py inspect-xauusd --csv XAUUSD_M15.csv --timeframe 15m
 python main.py analyze-xauusd --h4 XAUUSD_H4.csv --h1 XAUUSD_H1.csv --m15 XAUUSD_M15.csv --m5 XAUUSD_M5.csv --output results_mtf
 ```
 
-Read `PROJECT_BLUEPRINT.md` for the non-negotiable system design and research gates. See `docs/DATA_FORMAT.md`, `docs/XAUUSD_IMPORT.md`, `docs/WALK_FORWARD.md`, and `docs/TIMEFRAMES.md` before using your own data. The XAUUSD inspection command validates a manually supplied CSV; the multi-timeframe command produces causal H4/H1/M15/M5 research decisions. Neither command downloads market data or places trades. See `docs/MULTI_TIMEFRAME.md`, `docs/MULTI_TIMEFRAME_BACKTEST.md`, and `docs/PUBLIC_DATA_RESEARCH.md` for the rules, assumptions, data attribution, and reproducible public-sample research workflow. GitHub Actions can run a public XAUUSD sample analysis and publish a results artifact. The MTF command runs a simplified cost-aware long/short historical simulation; it is not calibrated to a broker contract.
+Read `PROJECT_BLUEPRINT.md` for the non-negotiable system design and research gates. See `docs/DATA_FORMAT.md`, `docs/XAUUSD_IMPORT.md`, `docs/WALK_FORWARD.md`, and `docs/TIMEFRAMES.md` before using your own data. The XAUUSD inspection command validates a manually supplied CSV; the multi-timeframe command produces causal H4/H1/M15/M5 research decisions. Neither command downloads market data or places trades. See `docs/RESEARCH_HYPOTHESES.md`, `docs/MULTI_TIMEFRAME.md`, `docs/MULTI_TIMEFRAME_BACKTEST.md`, and `docs/PUBLIC_DATA_RESEARCH.md` for the rules, assumptions, data attribution, and reproducible public-sample research workflow. GitHub Actions can run a public XAUUSD sample analysis and publish a results artifact. The MTF command runs a simplified cost-aware long/short historical simulation; it is not calibrated to a broker contract.
