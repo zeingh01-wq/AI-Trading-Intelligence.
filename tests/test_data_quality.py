@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from trading_intelligence.data import Candle
 from trading_intelligence.data_quality import (
     assess_feed_consistency,
+    classify_gaps_with_session_calendar,
     summarize_observed_time_gaps,
 )
 
@@ -66,6 +67,55 @@ class ObservedGapDiagnosticsTests(unittest.TestCase):
     def test_rejects_invalid_timeframe(self):
         with self.assertRaises(ValueError):
             summarize_observed_time_gaps(self.make([0, 300]), "0m")
+
+
+class SessionCalendarGapTests(unittest.TestCase):
+    def make(self, stamps):
+        return [Candle(stamp, 100, 101, 99, 100, 1) for stamp in stamps]
+
+    def calendar(self):
+        return {
+            "source": "test schedule fixture",
+            "timezone": "UTC",
+            "weekly_open_windows_utc": {
+                str(day): [[0, 1260], [1320, 1440]] for day in range(5)
+            },
+        }
+
+    def test_gap_inside_declared_daily_closure_is_not_called_missing(self):
+        data = self.make(["2026-12-21T20:55:00Z", "2026-12-21T22:05:00Z"])
+        result = classify_gaps_with_session_calendar(data, "5m", self.calendar())
+        self.assertEqual(result["session_closure_consistent_count"], 1)
+        self.assertEqual(result["possible_data_gap_count"], 0)
+
+    def test_gap_during_open_session_is_flagged(self):
+        data = self.make(["2026-12-21T20:55:00Z", "2026-12-21T21:15:00Z"])
+        result = classify_gaps_with_session_calendar(data, "5m", self.calendar())
+        self.assertEqual(result["possible_data_gap_count"], 1)
+        self.assertEqual(result["gaps"][0]["expected_open_bars_absent"], 3)
+
+    def test_weekend_closure_is_not_called_missing(self):
+        data = self.make(["2026-12-25T20:55:00Z", "2026-12-28T00:05:00Z"])
+        result = classify_gaps_with_session_calendar(data, "5m", self.calendar())
+        self.assertEqual(result["session_closure_consistent_count"], 1)
+
+    def test_explicit_holiday_date_closes_session(self):
+        calendar = self.calendar()
+        calendar["closed_dates_utc"] = ["2026-12-21"]
+        data = self.make(["2026-12-21T10:00:00Z", "2026-12-21T10:20:00Z"])
+        result = classify_gaps_with_session_calendar(data, "5m", calendar)
+        self.assertEqual(result["session_closure_consistent_count"], 1)
+
+    def test_rejects_non_utc_or_overlapping_calendar(self):
+        calendar = self.calendar()
+        calendar["timezone"] = "America/New_York"
+        data = self.make(["2026-12-21T10:00:00Z", "2026-12-21T10:10:00Z"])
+        with self.assertRaises(ValueError):
+            classify_gaps_with_session_calendar(data, "5m", calendar)
+        calendar = self.calendar()
+        calendar["weekly_open_windows_utc"]["0"] = [[0, 800], [700, 900]]
+        with self.assertRaises(ValueError):
+            classify_gaps_with_session_calendar(data, "5m", calendar)
 
 
 if __name__ == "__main__":
