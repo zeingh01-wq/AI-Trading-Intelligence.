@@ -54,7 +54,24 @@ The same 2026-03-26 through 2026-09-26 window was downloaded directly from Dukas
 
 ### Rule-based and ML candidates
 
-All twelve rule-based candidates remained negative under the same base cost assumptions on this Dukascopy sample. The three ML candidates also had negative mean walk-forward returns and zero positive folds:
+All twelve rule-based candidates remained negative under the same base cost assumptions on this Dukascopy sample. Each is an independent M5 trigger; this is a full-sample screen, not an out-of-sample ranking.
+
+| Rule-based hypothesis | Closed trades | Return | Max drawdown | Profit factor |
+|---|---:|---:|---:|---:|
+| Wyckoff spring/upthrust | 669 | -67.450% | 67.585% | 0.450 |
+| Wyckoff SOS/SOW | 330 | -26.191% | 26.995% | 0.742 |
+| Wyckoff secondary-test proxy | 868 | -68.997% | 70.334% | 0.412 |
+| SMC/ICT liquidity sweep | 1,191 | -83.839% | 83.924% | 0.404 |
+| SMC/ICT displacement/FVG | 233 | -29.106% | 30.711% | 0.619 |
+| SMC/ICT BOS/CHOCH pivot proxy | 1,033 | -74.287% | 74.287% | 0.490 |
+| Tick-volume VWAP reclaim | 2,321 | -95.762% | 95.777% | 0.288 |
+| Relative tick-volume breakout | 284 | -23.345% | 25.235% | 0.738 |
+| Tick-volume POC proxy reversion | 1,920 | -94.897% | 94.913% | 0.257 |
+| Quantitative SMA crossover | 711 | -63.473% | 63.642% | 0.416 |
+| Quantitative RSI reversion | 306 | -39.185% | 41.652% | 0.562 |
+| Quantitative prior-range breakout | 885 | -70.554% | 71.078% | 0.552 |
+
+The three ML candidates also had negative mean walk-forward returns and zero positive folds:
 
 | ML candidate | Mean fold return | Positive folds | Closed trades |
 |---|---:|---:|---:|
