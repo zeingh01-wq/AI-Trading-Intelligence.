@@ -62,3 +62,7 @@ See [the latest XAUUSD research results](reports/XAUUSD_RESEARCH_RESULTS_2026-12
 Data-quality diagnostics now include per-feed observed UTC time-gap summaries. They are descriptive only and do not mistake normal gold-market closures for missing tradable candles; a verified session calendar is required before classifying gaps. See [the data-quality gate](docs/DATA_QUALITY_GATE.md).
 
 A date-bounded Dukascopy XAU/USD 2026 summer schedule reference is stored at `config/session_calendars/dukascopy_xauusd_2026_us_dst_profile.json`. It is **not enabled** in the cross-feed pipeline because its special US-holiday intervals are not yet fully encoded. The calendar classifier requires explicit profile validity dates and rejects out-of-window candles; see [the session-calendar notes](docs/DATA_QUALITY_GATE.md).
+
+### Profitability-first research gate
+
+See [`docs/PROFITABILITY_RESEARCH_PLAN.md`](docs/PROFITABILITY_RESEARCH_PLAN.md) for the staged process, untouched-holdout rules, execution-cost stress tests, and explicit candidate acceptance checklist. No candidate currently passes; thresholds are governance rules, not evidence of profitability.
