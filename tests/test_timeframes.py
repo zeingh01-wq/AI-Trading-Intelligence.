@@ -33,7 +33,7 @@ class TimeframeTests(unittest.TestCase):
 
     def test_rejects_non_multiple_timeframes(self):
         with self.assertRaises(ValueError):
-            resample_candles(self.make([0, 300, 600]), "5m", "1h")
+            resample_candles(self.make([0, 300, 600]), "5m", "17m")
 
     def test_rejects_unordered_data(self):
         data = self.make([300, 0])
