@@ -15,3 +15,27 @@ The cross-feed report also records elapsed-time gaps for each M5 feed separately
 These are descriptive diagnostics, **not** a market-session validator. Gold trading has scheduled closures and session breaks, and their UTC timing can vary with daylight-saving conventions and provider definitions. Until a verified session calendar is supplied and its timezone rules are documented, the report must not classify all elapsed intervals as missing tradable bars or data outages. The diagnostic intentionally avoids that assumption.
 
 The implementation is `summarize_observed_time_gaps` in `trading_intelligence/data_quality.py`. Unit tests cover duration buckets, exact and irregular intervals, invalid ordering, and invalid timeframe input.
+
+
+## Explicit UTC session-calendar classifier
+
+A second-stage classifier is available as `classify_gaps_with_session_calendar`. It counts expected candle-open timestamps that fall inside caller-supplied weekly UTC trading windows, then subtracts explicit holiday dates and exceptional closed intervals. A gap is labelled `SESSION_CLOSURE_CONSISTENT` only when no expected open candle falls inside it; otherwise it is labelled `POSSIBLE_DATA_GAP`. This is a data-quality flag, not proof that a provider failed to publish a candle.
+
+The calendar must identify its source and declare UTC explicitly. Weekly windows use weekday numbers (Monday=0 through Sunday=6), integer minutes since midnight, start-inclusive/end-exclusive; windows crossing midnight must be split. Seasonal schedules must be supplied as separate profiles with explicit validity dates. Do not mix summer and winter windows in one profile, and do not apply an Exness schedule to Dukascopy data.
+
+### Published Dukascopy XAU/USD schedule reference
+
+Dukascopy publishes the following daily break in GMT:
+- Summer schedule: 21:00–22:00.
+- Winter schedule: 22:00–23:00.
+- It also notes a special 17:00–21:00 unavailability on US national holidays.
+
+Source: https://www.dukascopy.com/swiss/english/forex/forex-trading-accounts/link/
+
+The schedule page labels summer/winter but the classifier does not infer seasonal transition dates from the label. A researcher must supply date-bounded seasonal profiles and a holiday exception list verified for the exact feed/product and historical period. Until those are supplied, the cross-feed workflow reports descriptive elapsed-time gaps only and does not claim session-aware classification.
+
+### Example weekly windows (illustrative configuration only)
+
+For a provider-confirmed summer profile, a possible weekly shape is Sunday open from 21:00 UTC, Monday–Thursday open except 21:00–22:00 UTC, Friday close at 21:00 UTC, and Saturday closed. The corresponding winter profile shifts those boundaries one hour later. These are configuration examples, not an applied calendar for the current downloaded sample. Confirm the applicable historical seasonal boundaries and holiday exceptions before use.
+
+The unit tests cover daily breaks, open-session missing bars, weekend closure, explicit holiday dates, and invalid calendar definitions.
