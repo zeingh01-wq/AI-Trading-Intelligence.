@@ -43,7 +43,7 @@ These are exploratory full-sample screens, not out-of-sample rankings. High trad
 |---|---:|---:|---:|---:|---:|
 | Logistic momentum | -8.021% | -8.515% | 0/5 | 282 | 9.473% |
 | Logistic mean reversion | -9.134% | -7.883% | 0/5 | 312 | 10.768% |
-| Logistic volatility filter | -10.029% | -10.098% | 0/5 | 353 | 10.913% |
+| Logistic volatility filter | -9.288% | -9.223% | 0/5 | 311 | 9.883% |
 
 Each ML model was retrained per fold. Feature scaling and training labels used training rows only; labels' future horizon remained inside the training window. These results are negative on this sample. They do not justify adding an ML ensemble.
 
