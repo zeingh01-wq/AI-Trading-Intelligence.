@@ -26,7 +26,7 @@ Treat each family as an independent hypothesis first. Evaluate it alone before t
 4. Quantitative methods: trend, momentum, volatility, mean reversion, regime filters, and statistical baselines.
 5. Machine learning only after a reliable labeled dataset and leakage-safe validation exist; begin with simple interpretable models before complex models.
 
-The project maintains a research catalogue for the full 15-school knowledge library agreed with the user. Do not invent missing school names or encode subjective concepts as facts: formalize each rule, document assumptions, and test it independently.
+The project currently implements a working matrix of 15 independent candidate hypotheses across these five families (12 rule-based and 3 fold-local ML). This is a testable research matrix, not a recovered canonical list of 15 previously named schools. Do not misrepresent proxy rules as full discretionary concepts; formalize each rule, document assumptions, and test it independently.
 
 ## Evidence and validation rules
 - Use multi-year historical data across different market regimes when reliable data is available.
@@ -43,9 +43,9 @@ The project maintains a research catalogue for the full 15-school knowledge libr
 1. Data foundation: validated OHLCV schema, source/provenance metadata, timeframe alignment, missing-data checks, and offline import.
 2. Indicator and feature layer: transparent calculations with unit tests and no future-data access.
 3. Market-regime and structure layer: explicit, auditable rules for higher-timeframe context and lower-timeframe setups. A first causal H4/H1 trend + M15 breakout + M5 trigger baseline now exists; it is a prototype, not a validated edge.
-4. Strategy laboratory: one hypothesis per module, consistent signal interface, and parameter registry.
+4. Strategy laboratory: 12 independent rule-based hypotheses and 3 fold-local logistic ML candidates, consistent signal interface, and common cost assumptions.
 5. Backtesting engine: next-bar execution, realistic costs, stop/target handling, position sizing, equity accounting, and detailed trade logs.
-6. Validation laboratory: chronological splits, walk-forward tests, robustness checks, sensitivity analysis, and baseline comparisons.
+6. Validation laboratory: chronological splits, MTF and ML walk-forward tests, full-sample cost sensitivity, a second-feed comparison workflow, and baseline comparisons. Initial tests on a short public sample have not found a robust positive edge.
 7. Decision engine: BUY/SELL/WAIT with evidence, confidence calibration, risk limits, and a human-readable explanation.
 8. Paper-trading monitor: only after prior gates pass; no real orders.
 9. Learning/research loop: record outcomes and propose experiments, but never silently rewrite or deploy a strategy.
