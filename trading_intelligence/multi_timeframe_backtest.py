@@ -110,6 +110,31 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
                     "stop": stop, "target": target, "time": candle.timestamp,
                     "entry_fee": entry_fee,
                 }
+                # Position is live immediately after the next-bar open.
+                # Resolve same-bar stop/target ambiguity conservatively.
+                same_bar_exit, same_bar_reason = None, None
+                if direction == 1:
+                    if candle.low <= stop:
+                        same_bar_exit, same_bar_reason = stop * (1 - half_spread - slippage), "entry_bar_stop"
+                    elif candle.high >= target:
+                        same_bar_exit, same_bar_reason = target * (1 - half_spread - slippage), "entry_bar_target"
+                else:
+                    if candle.high >= stop:
+                        same_bar_exit, same_bar_reason = stop * (1 + half_spread + slippage), "entry_bar_stop"
+                    elif candle.low <= target:
+                        same_bar_exit, same_bar_reason = target * (1 + half_spread + slippage), "entry_bar_target"
+                if same_bar_exit is not None:
+                    exit_fee = position["qty"] * same_bar_exit * fee_rate
+                    gross_pnl = direction * (same_bar_exit - position["entry"]) * position["qty"]
+                    net_pnl = gross_pnl - position["entry_fee"] - exit_fee
+                    cash += gross_pnl - exit_fee
+                    entry_cost = position["entry"] * position["qty"] + position["entry_fee"]
+                    trades.append(Trade(
+                        position["time"], candle.timestamp, position["entry"],
+                        same_bar_exit, position["qty"], net_pnl,
+                        net_pnl / entry_cost * 100, same_bar_reason
+                    ))
+                    position = None
 
         equity = cash
         if position is not None:
