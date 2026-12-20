@@ -20,7 +20,7 @@ jobs:
       - name: Download one month of XAUUSD M5 bid candles
         run: |
           mkdir -p smoke_output
-          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2025-01-01 -to 2025-02-01 -t m5 -p bid -f csv -df iso -dir smoke_output -fn xauusd_m5_smoke --batch-size 2 --batch-pause 1500 --request-interval 250 --retries 3 --rate-limit-retries 5 --retry-on-empty --cache
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2025-01-01 -to 2025-02-01 -t m5 -p bid -f csv -df iso -dir smoke_output -fn xauusd_m5_smoke --batch-size 2 --batch-pause 1500 --request-interval 250 --retries 3 --rate-limit-retries 5 --retry-on-empty --no-fail-after-retries --cache
           test -s smoke_output/xauusd_m5_smoke.csv
           python - <<'PY'
           import csv
