@@ -193,6 +193,10 @@ def main():
                 "still be researched independently with its own costs and results."
             ),
         },
+        "observed_time_gap_diagnostics": {
+            "getdata_m5": summarize_observed_time_gaps(getdata, "5m"),
+            "dukascopy_m5": summarize_observed_time_gaps(dukascopy, "5m"),
+        },
         "dukascopy_data": {
             "m5_bars": len(dukascopy),
             "m15_bars_resampled": len(m15),
@@ -244,6 +248,7 @@ def main():
     print(json.dumps({
         "cross_feed": price_comparison,
         "data_quality_gate": report["data_quality_gate"],
+        "observed_time_gap_diagnostics": report["observed_time_gap_diagnostics"],
         "dukascopy_mtf": report["multi_timeframe_full_sample"],
         "mtf_walk_forward": mtf_walk_forward["aggregate"],
         "rule_based": {
