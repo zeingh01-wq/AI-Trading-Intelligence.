@@ -34,6 +34,7 @@ jobs:
             research_output/research_summary.json
             research_output/decisions.json
             research_output/hypothesis_comparison.json
+            research_output/ml_walk_forward.json
             research_output/*_trades.csv
             research_output/*_equity.csv
           if-no-files-found: error
