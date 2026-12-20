@@ -22,14 +22,24 @@ def main():
         raise FileNotFoundError(source)
     raw_sha = hashlib.sha256(source.read_bytes()).hexdigest()
     loaded = load_xauusd_csv(source, "5m")
-    m5 = loaded["candles"]
+    all_m5 = loaded["candles"]
+
+    # Reserve the latest 20% chronologically as a final holdout. Do not
+    # resample, generate signals, backtest, or report performance on it here.
+    split_index = int(len(all_m5) * 0.80)
+    development_m5 = all_m5[:split_index]
+    reserved_holdout_m5 = all_m5[split_index:]
+    if not development_m5 or not reserved_holdout_m5:
+        raise ValueError("Not enough data to create development and reserved holdout periods")
+
+    m5 = development_m5
     m15 = resample_candles(m5, "5m", "15m")
     h1 = resample_candles(m5, "5m", "1h")
     h4 = resample_candles(m5, "5m", "4h")
     decisions = analyze_multi_timeframe(h4, h1, m15, m5)
 
-    # Fixed rules and chronological, non-overlapping evaluation windows.
-    # No parameter search or selection is performed on these test folds.
+    # Fixed rules and chronological, non-overlapping development walk-forward.
+    # The reserved final 20% is never used in this research run.
     warmup, test = 100000, 40000
     scenarios = {
         "base": {"fee_rate": 0.0005, "spread_bps": 2.0, "slippage_bps": 1.0},
@@ -44,7 +54,7 @@ def main():
             risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
         )
 
-    # Full-period baseline is descriptive only; walk-forward is the main evidence.
+    # Development-period baseline is descriptive only; the final holdout is untouched.
     base = run_multi_timeframe_backtest(
         m5, decisions, initial_cash=10000.0,
         fee_rate=0.0005, spread_bps=2.0, slippage_bps=1.0,
@@ -65,11 +75,19 @@ def main():
             "source_data_license": "Not inferred from downloader software license; verify provider terms.",
         },
         "data": {
-            "m5_bars": len(m5), "m15_bars": len(m15),
-            "h1_bars": len(h1), "h4_bars": len(h4),
-            "first_m5": m5[0].timestamp, "last_m5": m5[-1].timestamp,
-            "mechanical_gap_count": loaded["quality"]["gap_count"],
-            "mechanical_missing_bar_count": loaded["quality"]["missing_bar_count"],
+            "total_m5_bars": len(all_m5),
+            "development_m5_bars": len(m5),
+            "reserved_holdout_m5_bars": len(reserved_holdout_m5),
+            "development_m15_bars": len(m15),
+            "development_h1_bars": len(h1),
+            "development_h4_bars": len(h4),
+            "development_start_m5": m5[0].timestamp,
+            "development_end_m5": m5[-1].timestamp,
+            "reserved_holdout_start_m5": reserved_holdout_m5[0].timestamp,
+            "reserved_holdout_end_m5": reserved_holdout_m5[-1].timestamp,
+            "reserved_holdout_status": "RESERVED_NOT_EVALUATED",
+            "mechanical_gap_count_full_feed": loaded["quality"]["gap_count"],
+            "mechanical_missing_bar_count_full_feed": loaded["quality"]["missing_bar_count"],
             "gap_warning": loaded["quality"]["warning"],
         },
         "frozen_method": {
@@ -80,18 +98,26 @@ def main():
             "walk_forward": {"warmup_bars": warmup, "test_bars": test,
                              "non_overlapping_test_windows": True, "parameter_search": False},
         },
-        "full_period_descriptive_only": {
+        "development_period_descriptive_only": {
             "return_pct": full_metrics["strategy_return_pct"],
             "max_drawdown_pct": full_metrics["max_drawdown_pct"],
             "closed_trades": full_metrics["closed_trades"],
             "profit_factor": full_metrics["profit_factor"],
             "expectancy_per_trade": full_metrics["expectancy_per_trade"],
         },
+        "final_holdout": {
+            "fraction_reserved": 0.20,
+            "start_m5": reserved_holdout_m5[0].timestamp,
+            "end_m5": reserved_holdout_m5[-1].timestamp,
+            "bars": len(reserved_holdout_m5),
+            "status": "RESERVED_NOT_EVALUATED",
+            "policy": "Do not inspect performance, tune rules, or select candidates on this segment. Evaluate once only after candidate, parameters, costs, and analysis plan are frozen.",
+        },
         "walk_forward_by_cost_scenario": walk,
         "profitability_gate": {
             "status": "NOT_EVALUABLE",
             "candidate_approved": False,
-            "reason": "This is a development/validation history, not a separately reserved final holdout; broker-specific historical execution costs and a dependence-aware expectancy confidence bound remain unavailable.",
+            "reason": "The final chronological 20% is reserved and deliberately not evaluated in this run. Broker-specific historical execution costs and untouched-holdout confidence evidence remain unavailable.",
             "warning": "No strategy is approved for paper or live trading by this report.",
         },
         "limitations": [
@@ -99,7 +125,7 @@ def main():
             "Fixed spread/slippage scenarios do not reproduce historical variable bid/ask spreads.",
             "Swap, financing, margin, market impact, and account-currency conversion are not fully modeled.",
             "A single provider is not independent-source replication.",
-            "Walk-forward folds are evidence for development, not a final untouched holdout.",
+            "The final 20% is reserved but not evaluated; any later holdout inspection must occur once after all choices are frozen.",
         ],
     }
     (out / "long_history_research_summary.json").write_text(
@@ -107,7 +133,8 @@ def main():
     )
     print(json.dumps({
         "data": report["data"],
-        "full_period_descriptive_only": report["full_period_descriptive_only"],
+        "development_period_descriptive_only": report["development_period_descriptive_only"],
+        "final_holdout": report["final_holdout"],
         "walk_forward": {
             name: value["aggregate"] for name, value in walk.items()
         },
