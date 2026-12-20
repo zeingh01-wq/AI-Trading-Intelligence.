@@ -150,7 +150,26 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
             ) * position["qty"]
         curve.append({"timestamp": candle.timestamp, "equity": equity})
 
-    final_equity = curve[-1]["equity"]
+    # Realize any remaining position at the final available close.
+    # This keeps final equity and trade statistics on the same realized basis.
+    if position is not None:
+        direction = position["direction"]
+        last_close = candles[-1].close
+        exit_price = last_close * (1 - direction * (half_spread + slippage))
+        exit_fee = position["qty"] * exit_price * fee_rate
+        gross_pnl = direction * (exit_price - position["entry"]) * position["qty"]
+        net_pnl = gross_pnl - position["entry_fee"] - exit_fee
+        cash += gross_pnl - exit_fee
+        entry_cost = position["entry"] * position["qty"] + position["entry_fee"]
+        trades.append(Trade(
+            position["time"], candles[-1].timestamp, position["entry"],
+            exit_price, position["qty"], net_pnl,
+            net_pnl / entry_cost * 100, "end_of_data"
+        ))
+        position = None
+        curve[-1] = {"timestamp": candles[-1].timestamp, "equity": cash}
+
+    final_equity = cash
     peak, max_drawdown = float(initial_cash), 0.0
     for point in curve:
         peak = max(peak, point["equity"])
