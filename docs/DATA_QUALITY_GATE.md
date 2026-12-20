@@ -39,3 +39,10 @@ The schedule page labels summer/winter but the classifier does not infer seasona
 For a provider-confirmed summer profile, a possible weekly shape is Sunday open from 21:00 UTC, Monday–Thursday open except 21:00–22:00 UTC, Friday close at 21:00 UTC, and Saturday closed. The corresponding winter profile shifts those boundaries one hour later. These are configuration examples, not an applied calendar for the current downloaded sample. Confirm the applicable historical seasonal boundaries and holiday exceptions before use.
 
 The unit tests cover daily breaks, open-session missing bars, weekend closure, explicit holiday dates, and invalid calendar definitions.
+
+
+### Separate Exness reference
+
+Exness provides an instrument-hours schedule that can be generated for a selected symbol, date range, and timezone, including known holidays and daylight-saving changes. It states that its trading servers use UTC+0 and notes that XAUUSD is usually closed during forex rollover. Source: https://get.exness.help/hc/en-us/articles/4405235684498-Instrument-trading-hours
+
+This schedule is relevant only to a future Exness-specific execution dataset. It must not be used to classify Dukascopy public-feed timestamps.
