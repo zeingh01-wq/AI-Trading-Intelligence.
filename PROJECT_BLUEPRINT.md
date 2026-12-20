@@ -44,7 +44,7 @@ The project currently implements a working matrix of 15 independent candidate hy
 2. Indicator and feature layer: transparent calculations with unit tests and no future-data access.
 3. Market-regime and structure layer: explicit, auditable rules for higher-timeframe context and lower-timeframe setups. A first causal H4/H1 trend + M15 breakout + M5 trigger baseline now exists; it is a prototype, not a validated edge.
 4. Strategy laboratory: 12 independent rule-based hypotheses and 3 fold-local logistic ML candidates, consistent signal interface, and common cost assumptions.
-5. Backtesting engine: next-bar execution, realistic costs, stop/target handling, position sizing, equity accounting, and detailed trade logs.
+5. Backtesting engine: next-bar execution, realistic costs, stop/target handling, equity accounting, and detailed trade logs. A standalone broker-explicit position-sizing utility now exists, but it is not integrated until verified broker contract specifications and execution tests are available.
 6. Validation laboratory: chronological splits, MTF and ML walk-forward tests, full-sample cost sensitivity, a second-feed comparison workflow, and baseline comparisons. Initial tests on a short public sample have not found a robust positive edge. The first GetData-vs-Dukascopy comparison also found time-varying price-level discrepancies, so those feeds are quarantined from pooling until their differences are explained.
 7. Decision engine: BUY/SELL/WAIT with evidence, confidence calibration, risk limits, and a human-readable explanation.
 8. Paper-trading monitor: only after prior gates pass; no real orders.
