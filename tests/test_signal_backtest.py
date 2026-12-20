@@ -11,7 +11,7 @@ class GenericSignalBacktestTests(unittest.TestCase):
                 for i, p in enumerate(prices)]
 
     def test_signal_executes_on_next_bar_open(self):
-        data = self.candles([100, 100, 102, 103])
+        data = self.candles([100, 100, 102, 103, 104])
         result = run_signal_backtest(data, [0, 1, 0, -1],
                                      fee_rate=0, slippage_rate=0,
                                      stop_loss_pct=.5, take_profit_pct=2)
