@@ -1,0 +1,68 @@
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from trading_intelligence.data import Candle
+from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_backtest
+
+
+def fixture(prices):
+    start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+    candles = []
+    decisions = []
+    for i, (open_price, high, low, close) in enumerate(prices):
+        stamp = start + timedelta(minutes=5 * i)
+        candles.append(Candle(stamp.isoformat(), open_price, high, low, close, 1))
+        decisions.append({
+            "decision_time": (stamp + timedelta(minutes=5)).isoformat(),
+            "action": "WAIT",
+        })
+    return candles, decisions
+
+
+class MultiTimeframeBacktestTests(unittest.TestCase):
+    def test_buy_decision_executes_at_next_open(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (101, 102, 100, 101),
+            (102, 103, 101, 102),
+            (103, 104, 102, 103),
+        ])
+        decisions[0]["action"] = "BUY"
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.10, take_profit_pct=.50,
+        )
+        self.assertEqual(len(result.trades), 0)  # position remains open
+        self.assertGreater(result.equity_curve[1]["equity"], 10000)
+        self.assertGreater(result.equity_curve[1]["equity"], result.initial_cash)
+
+    def test_short_stop_is_applied_on_adverse_move(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 101, 99, 100),
+            (100, 112, 99, 110),
+            (110, 111, 109, 110),
+        ])
+        decisions[0]["action"] = "SELL"
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.05, take_profit_pct=.10,
+        )
+        self.assertEqual(len(result.trades), 1)
+        self.assertEqual(result.trades[0].reason, "stop_loss")
+        self.assertLess(result.trades[0].pnl, 0)
+
+    def test_rejects_nonmatching_decision_time(self):
+        candles, decisions = fixture([(100, 101, 99, 100)] * 3)
+        decisions[1]["decision_time"] = "2025-01-01T00:06:00+00:00"
+        with self.assertRaises(ValueError):
+            run_multi_timeframe_backtest(candles, decisions)
+
+    def test_rejects_missing_decisions(self):
+        candles, decisions = fixture([(100, 101, 99, 100)] * 3)
+        with self.assertRaises(ValueError):
+            run_multi_timeframe_backtest(candles, decisions[:2])
+
+
+if __name__ == "__main__":
+    unittest.main()
