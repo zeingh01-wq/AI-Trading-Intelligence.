@@ -1,0 +1,59 @@
+# AI Trading Intelligence — Core Blueprint
+
+## Mission
+Build a free, research-first quantitative trading intelligence system. It must evaluate evidence, compare hypotheses, quantify uncertainty, and prefer WAIT when evidence is insufficient. It is not an indicator-alert bot and must never promise profits.
+
+## Non-negotiable constraints
+- Zero-cost development and operation wherever practical; no paid API keys or subscriptions as a requirement.
+- Offline-first core: historical data, indicators, strategy research, backtesting, and reports must work locally without an internet connection.
+- No broker, exchange, wallet, or live-order integration in the initial phases.
+- Demo/paper trading only after the research and validation layers are credible. Live trading is prohibited unless the user separately approves it after evidence-based review.
+- No strategy is promoted because of one attractive backtest or a high win rate alone.
+
+## Initial market and timeframe design
+- Primary instrument: XAUUSD (gold).
+- H4/H1: higher-timeframe regime and directional context.
+- M15: market structure and setup context.
+- M5: execution timing and risk placement.
+- M1 is excluded initially to reduce noise, cost sensitivity, and false precision.
+- The system must support BUY, SELL, and WAIT; WAIT is a valid and often preferred outcome.
+
+## Research families
+Treat each family as an independent hypothesis first. Evaluate it alone before testing combinations:
+1. Wyckoff market phases, accumulation/distribution, springs and upthrusts.
+2. SMC/ICT concepts such as liquidity, displacement, order blocks, and fair-value gaps, each translated into explicit testable rules.
+3. Volume analysis and Volume/Market Profile concepts, with clear data-source limitations for spot FX/CFD volume.
+4. Quantitative methods: trend, momentum, volatility, mean reversion, regime filters, and statistical baselines.
+5. Machine learning only after a reliable labeled dataset and leakage-safe validation exist; begin with simple interpretable models before complex models.
+
+The project maintains a research catalogue for the full 15-school knowledge library agreed with the user. Do not invent missing school names or encode subjective concepts as facts: formalize each rule, document assumptions, and test it independently.
+
+## Evidence and validation rules
+- Use multi-year historical data across different market regimes when reliable data is available.
+- Separate development, validation, and untouched out-of-sample periods chronologically.
+- Use walk-forward evaluation; never randomly shuffle time-series observations.
+- Prevent look-ahead bias, survivorship bias where relevant, and data leakage.
+- Include spread, commissions, slippage, and realistic execution assumptions; document gaps and limits in XAUUSD volume data.
+- Report net return, maximum drawdown, risk-adjusted return, expectancy, profit factor, trade count, exposure, and stability across periods. Win rate is never a standalone success metric.
+- Compare every candidate against simple baselines and a no-trade baseline.
+- Reject or quarantine fragile strategies that depend on narrow parameter settings or one market period.
+- Combine research families only when out-of-sample evidence shows a repeatable improvement over the individual components.
+
+## Architecture roadmap
+1. Data foundation: validated OHLCV schema, source/provenance metadata, timeframe alignment, missing-data checks, and offline import.
+2. Indicator and feature layer: transparent calculations with unit tests and no future-data access.
+3. Market-regime and structure layer: explicit, auditable rules for higher-timeframe context and lower-timeframe setups.
+4. Strategy laboratory: one hypothesis per module, consistent signal interface, and parameter registry.
+5. Backtesting engine: next-bar execution, realistic costs, stop/target handling, position sizing, equity accounting, and detailed trade logs.
+6. Validation laboratory: chronological splits, walk-forward tests, robustness checks, sensitivity analysis, and baseline comparisons.
+7. Decision engine: BUY/SELL/WAIT with evidence, confidence calibration, risk limits, and a human-readable explanation.
+8. Paper-trading monitor: only after prior gates pass; no real orders.
+9. Learning/research loop: record outcomes and propose experiments, but never silently rewrite or deploy a strategy.
+
+## Release gates
+- Gate A: data and backtest correctness tests pass.
+- Gate B: no look-ahead/leakage checks and execution-cost tests pass.
+- Gate C: out-of-sample and walk-forward results are stable enough to justify a paper-trading trial.
+- Gate D: paper-trading behavior is reviewed over a meaningful sample and explicitly approved by the user.
+
+No gate implies guaranteed future performance. The current SMA/RSI prototype is only a software smoke-test foundation, not the final trading brain.
