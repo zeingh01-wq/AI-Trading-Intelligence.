@@ -1,0 +1,39 @@
+name: XAUUSD feed smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/xauusd_feed_smoke.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  feed-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download one month of XAUUSD M5 bid candles
+        run: |
+          mkdir -p smoke_output
+          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2025-01-01 -to 2025-02-01 -t m5 -p bid -f csv -df iso -dir smoke_output -fn xauusd_m5_smoke --batch-size 2 --batch-pause 1500 --request-interval 250 --retries 3 --rate-limit-retries 5 --retry-on-empty --cache
+          test -s smoke_output/xauusd_m5_smoke.csv
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          p = Path("smoke_output/xauusd_m5_smoke.csv")
+          with p.open(newline="", encoding="utf-8-sig") as f:
+              rows = list(csv.DictReader(f))
+          if len(rows) < 1000:
+              raise SystemExit(f"Unexpectedly small M5 sample: {len(rows)} rows")
+          print({"rows": len(rows), "first": rows[0], "last": rows[-1]})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xauusd-feed-smoke
+          path: smoke_output/xauusd_m5_smoke.csv
+          retention-days: 7
