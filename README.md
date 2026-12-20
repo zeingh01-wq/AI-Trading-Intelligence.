@@ -66,3 +66,8 @@ A date-bounded Dukascopy XAU/USD 2026 summer schedule reference is stored at `co
 ### Profitability-first research gate
 
 See [`docs/PROFITABILITY_RESEARCH_PLAN.md`](docs/PROFITABILITY_RESEARCH_PLAN.md) for the staged process, untouched-holdout rules, execution-cost stress tests, and explicit candidate acceptance checklist. No candidate currently passes; thresholds are governance rules, not evidence of profitability.
+
+
+### Statistical confidence and untouched holdout
+
+A circular moving-block bootstrap utility now estimates a dependence-aware percentile interval for chronological net trade expectancy; see [docs/CONFIDENCE_INTERVALS.md](docs/CONFIDENCE_INTERVALS.md). The long-history runner reserves its latest 20% as a final holdout and does not evaluate it during development. See [docs/FINAL_HOLDOUT_PROTOCOL.md](docs/FINAL_HOLDOUT_PROTOCOL.md). The 15 candidates are explicitly audited as simplified proxies in [docs/HYPOTHESIS_AUDIT.md](docs/HYPOTHESIS_AUDIT.md). None is approved or claimed profitable.
