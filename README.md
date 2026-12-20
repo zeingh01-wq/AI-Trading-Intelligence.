@@ -5,7 +5,7 @@ A free, local-first research and backtesting toolkit for learning and testing tr
 ## Features
 - Read OHLCV candles from CSV files.
 - Calculate simple moving averages and RSI.
-- Compare 12 independent Wyckoff, SMC/ICT, tick-volume/Market Profile proxy, and quantitative hypotheses separately.
+- Compare 15 independent Wyckoff, SMC/ICT, tick-volume/Market Profile proxy, quantitative, and fold-local ML hypotheses separately.
 - Backtest a moving-average crossover strategy.
 - Apply fees and slippage.
 - Simulate stop-loss and take-profit exits using only information available at each candle.
