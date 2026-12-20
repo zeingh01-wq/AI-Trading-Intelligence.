@@ -156,6 +156,24 @@ def main():
         "walk_forward_base_cost": walk_forward,
         "rule_based_hypothesis_comparison_base_cost": hypothesis_comparison,
         "machine_learning_walk_forward_base_cost": ml_walk_forward,
+        "profitability_gate": {
+            "status": "NOT_EVALUABLE",
+            "candidate_approved": False,
+            "reasons": [
+                "This public sample is exploratory and is not a separately frozen final holdout.",
+                "The available rolling walk-forward folds have not been reserved as an untouched final evaluation.",
+                "Verified Exness historical bid/ask spreads, slippage, swaps, and account-specific contract details are unavailable.",
+                "No dependence-aware lower confidence bound for trade expectancy has been computed.",
+                "The independent price feeds currently fail the cross-feed consistency gate and must not be pooled.",
+            ],
+            "required_before_evaluation": [
+                "Longer, provenance-verified historical data and an independent-source replication.",
+                "A frozen candidate and a later untouched chronological holdout.",
+                "Verified broker execution inputs and predeclared adverse-cost scenarios.",
+                "A documented dependence-aware uncertainty procedure.",
+            ],
+            "warning": "NOT_EVALUABLE is not a pass or a claim of profitability; paper/live trading is not authorized.",
+        },
         "limitations": [
             "The free public sample is a short evaluation window, not the full history.",
             "The source is a third-party historical sample; it may differ from the user's broker feed.",
@@ -201,6 +219,7 @@ def main():
             key: value["aggregate"]
             for key, value in ml_walk_forward["models"].items()
         },
+        "profitability_gate": report["profitability_gate"],
         "output": str(out),
     }, indent=2, allow_nan=False))
 
