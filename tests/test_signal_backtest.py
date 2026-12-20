@@ -23,7 +23,8 @@ class GenericSignalBacktestTests(unittest.TestCase):
         data = [
             Candle("2025-01-01", 100, 101, 99, 100),
             Candle("2025-01-02", 100, 101, 99, 100),
-            Candle("2025-01-03", 100, 120, 80, 100),
+            Candle("2025-01-03", 100, 101, 99, 100),
+            Candle("2025-01-04", 100, 120, 80, 100),
         ]
         result = run_signal_backtest(data, [0, 1, 0, 0], fee_rate=0,
                                      slippage_rate=0, stop_loss_pct=.05,
