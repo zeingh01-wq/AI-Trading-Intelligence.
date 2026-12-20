@@ -1,0 +1,17 @@
+# Multi-timeframe backtest execution model
+
+`run_multi_timeframe_backtest` consumes M5 candles and the corresponding decision stream from `analyze_multi_timeframe`.
+
+- A decision timestamp must equal the close of its M5 candle.
+- The decision from candle i is executed no earlier than candle i+1 open.
+- Both BUY and SELL (short) decisions are supported in the simulator.
+- Position size is capped by a fixed risk fraction and by a no-leverage notional cap.
+- Entry/exit fills include configurable half-spread and slippage; fees are charged on both sides.
+- Stops and targets are checked on every M5 candle. If the OHLC range could touch both, the adverse stop is applied first.
+- Gaps through stops are filled at the worse open. Target gaps are conservatively filled at the target.
+- Opposite decisions close an existing position; the simulator does not reverse on the same bar.
+- Positions still open at the end are marked to market, not silently liquidated.
+
+## Explicit limitations
+
+This is a simplified research simulator, not a broker execution model. It does not model margin calls, leverage, swaps/financing, variable spreads, market impact, partial fills, contract size, tick value, minimum lot size, or broker-specific XAUUSD rules. A fixed percentage stop is not a substitute for a volatility- or structure-based risk model. Results must be treated as provisional until calibrated to the chosen broker's contract and real, licensed historical data.
