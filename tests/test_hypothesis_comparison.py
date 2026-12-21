@@ -35,6 +35,20 @@ class HypothesisComparisonTests(unittest.TestCase):
             self.assertEqual(result["initial_cash"], 10000.0)
             self.assertIn("total_return_pct", result)
 
+    def test_default_commission_matches_exness_standard_zero_commission(self):
+        default = compare_hypotheses(
+            candles(), hypothesis_names=["quant_sma_crossover"],
+            spread_bps=0, slippage_bps=0,
+        )
+        explicit_zero = compare_hypotheses(
+            candles(), hypothesis_names=["quant_sma_crossover"],
+            fee_rate=0.0, spread_bps=0, slippage_bps=0,
+        )
+        self.assertEqual(
+            default["hypotheses"]["quant_sma_crossover"]["total_return_pct"],
+            explicit_zero["hypotheses"]["quant_sma_crossover"]["total_return_pct"],
+        )
+
     def test_rejects_duplicate_hypotheses(self):
         with self.assertRaises(ValueError):
             compare_hypotheses(candles(), ["quant_sma_crossover", "quant_sma_crossover"])
