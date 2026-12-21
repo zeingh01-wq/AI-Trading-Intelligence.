@@ -9,7 +9,7 @@ from .multi_timeframe_backtest import run_multi_timeframe_backtest
 def evaluate_multi_timeframe_walk_forward(
     h4, h1, m15, m5, warmup_size, test_size, step_size=None,
     strategy_parameters=None, initial_cash=10000.0,
-    fee_rate=0.0005, spread_bps=2.0, slippage_bps=1.0,
+    fee_rate=0.0, spread_bps=2.0, slippage_bps=1.0,
     risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
     periods_per_year=252 * 23 * 12,
 ):
