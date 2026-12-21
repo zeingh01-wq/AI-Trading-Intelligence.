@@ -68,7 +68,7 @@ def main():
     mtf.add_argument("--m5", required=True, help="M5 XAUUSD CSV")
     mtf.add_argument("--output", default="results_mtf")
     mtf.add_argument("--cash", type=float, default=10000.0)
-    mtf.add_argument("--fee", type=float, default=0.0005)
+    mtf.add_argument("--fee", type=float, default=0.0)
     mtf.add_argument("--spread-bps", type=float, default=2.0)
     mtf.add_argument("--slippage-bps", type=float, default=1.0)
     mtf.add_argument("--risk", type=float, default=0.01)
