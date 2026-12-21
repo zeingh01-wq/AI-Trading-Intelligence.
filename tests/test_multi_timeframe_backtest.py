@@ -102,6 +102,23 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         self.assertGreater(result.trades[0].pnl, 0)
         self.assertEqual(result.final_cash, result.equity_curve[-1]["equity"])
 
+    def test_default_commission_is_zero_for_selected_standard_profile(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 102, 99, 101),
+            (101, 102, 100, 101),
+        ])
+        decisions[0]["action"] = "BUY"
+        default_result = run_multi_timeframe_backtest(
+            candles, decisions, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.10, take_profit_pct=.50,
+        )
+        zero_fee_result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0, spread_bps=0, slippage_bps=0,
+            stop_loss_pct=.10, take_profit_pct=.50,
+        )
+        self.assertAlmostEqual(default_result.final_cash, zero_fee_result.final_cash)
+
     def test_rejects_nonfinite_cost_and_invalid_short_target(self):
         candles, decisions = fixture([(100, 101, 99, 100)] * 3)
         with self.assertRaises(ValueError):
