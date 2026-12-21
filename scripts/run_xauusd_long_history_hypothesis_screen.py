@@ -17,9 +17,9 @@ from trading_intelligence.hypotheses import HYPOTHESIS_REGISTRY
 
 
 SCENARIOS = {
-    "base": {"fee_rate": 0.0005, "spread_bps": 2.0, "slippage_bps": 1.0},
-    "stress_1_5x": {"fee_rate": 0.0005, "spread_bps": 3.0, "slippage_bps": 1.5},
-    "stress_2x": {"fee_rate": 0.0005, "spread_bps": 4.0, "slippage_bps": 2.0},
+    "base": {"fee_rate": 0.0, "spread_bps": 2.0, "slippage_bps": 1.0},
+    "stress_1_5x": {"fee_rate": 0.0, "spread_bps": 3.0, "slippage_bps": 1.5},
+    "stress_2x": {"fee_rate": 0.0, "spread_bps": 4.0, "slippage_bps": 2.0},
 }
 
 
@@ -85,6 +85,7 @@ def main():
             "timezone": "UTC",
             "timestamp_convention": "candle open",
             "source_license": "Not inferred from downloader license; verify provider terms.",
+            "broker_cost_profile": "Exness Standard published commission: zero; this is not a complete broker execution simulation.",
         },
         "data": {
             "total_m5_bars": len(all_m5),
@@ -107,7 +108,7 @@ def main():
             "holdout_access": False,
             "candidate_selection": False,
             "warning": (
-                "Do not rank or select a winner from this screen. It is a coarse "
+                "Exness Standard commission is modeled as zero based on published account terms; spread and slippage remain explicit fixed research scenarios, not historical broker quotes. Do not rank or select a winner from this screen. It is a coarse "
                 "development diagnostic with simplified fixed costs, not proof "
                 "of an edge. Run chronological walk-forward on any redesigned "
                 "candidate, freeze it, then evaluate the untouched holdout once."
