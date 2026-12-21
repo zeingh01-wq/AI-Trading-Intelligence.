@@ -5,7 +5,7 @@
 - A decision timestamp must equal the close of its M5 candle.
 - The decision from candle i is executed no earlier than candle i+1 open.
 - Both BUY and SELL (short) decisions are supported in the simulator.
-- Position size is capped by a fixed risk fraction and by a no-leverage notional cap.
+- Position size is capped by a fixed risk fraction and by a no-leverage notional cap. Risk sizing includes the modeled stop fill plus round-trip spread, slippage, and percentage fees; a gap through the stop can still exceed the planned risk.
 - Entry/exit fills include configurable half-spread and slippage; fees are charged on both sides. The default commission is zero for the selected Exness Standard research profile; set an explicit non-zero fee when testing another account.
 - Stops and targets are checked on every M5 candle. If the OHLC range could touch both, the adverse stop is applied first.
 - Gaps through stops are filled at the worse open. Target gaps are conservatively filled at the target.
