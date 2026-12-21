@@ -6,7 +6,7 @@
 - The decision from candle i is executed no earlier than candle i+1 open.
 - Both BUY and SELL (short) decisions are supported in the simulator.
 - Position size is capped by a fixed risk fraction and by a no-leverage notional cap.
-- Entry/exit fills include configurable half-spread and slippage; fees are charged on both sides.
+- Entry/exit fills include configurable half-spread and slippage; fees are charged on both sides. The default commission is zero for the selected Exness Standard research profile; set an explicit non-zero fee when testing another account.
 - Stops and targets are checked on every M5 candle. If the OHLC range could touch both, the adverse stop is applied first.
 - Gaps through stops are filled at the worse open. Target gaps are conservatively filled at the target.
 - Opposite BUY/SELL decisions close an existing position; the simulator does not reverse on the same bar. An explicit EXIT action closes an existing position without opening a short when flat.
