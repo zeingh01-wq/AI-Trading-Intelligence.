@@ -102,6 +102,29 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         self.assertGreater(result.trades[0].pnl, 0)
         self.assertEqual(result.final_cash, result.equity_curve[-1]["equity"])
 
+    def test_position_size_includes_round_trip_execution_costs(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 101, 99, 100),
+            (100, 101, 99, 100),
+        ])
+        decisions[0]["action"] = "BUY"
+        risk_fraction = 0.01
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=0.001, spread_bps=20,
+            slippage_bps=10, risk_fraction=risk_fraction,
+            stop_loss_pct=0.05, take_profit_pct=0.50,
+        )
+        trade = result.trades[0]
+        modeled_stop = trade.entry_price * (1 - 0.05)
+        modeled_stop_fill = modeled_stop * (1 - (20 / 20000 + 10 / 10000))
+        modeled_loss_per_unit = (
+            trade.entry_price - modeled_stop_fill
+            + 0.001 * (trade.entry_price + modeled_stop_fill)
+        )
+        estimated_risk = trade.quantity * modeled_loss_per_unit
+        self.assertLessEqual(estimated_risk, 10000 * risk_fraction + 1e-8)
+
     def test_default_commission_is_zero_for_selected_standard_profile(self):
         candles, decisions = fixture([
             (100, 101, 99, 100),
