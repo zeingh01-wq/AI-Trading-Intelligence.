@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/run_xauusd_long_history.py'
+      - 'scripts/run_xauusd_long_history_hypothesis_screen.py'
       - 'trading_intelligence/**'
       - '.github/workflows/xauusd_long_history.yml'
   workflow_dispatch:
@@ -32,12 +33,15 @@ jobs:
           test -s research_output/dukascopy_xauusd_m5_long.csv
       - name: Run frozen long-history walk-forward research
         run: python scripts/run_xauusd_long_history.py
-      - name: Upload long-history research report and source data
+      - name: Run independent 12-rule development screening
+        run: python scripts/run_xauusd_long_history_hypothesis_screen.py
+      - name: Upload long-history research reports and source data
         uses: actions/upload-artifact@v4
         with:
           name: xauusd-long-history-research
           path: |
             research_output/long_history_research_summary.json
+            research_output/long_history_hypothesis_screen.json
             research_output/dukascopy_xauusd_m5_long.csv
           if-no-files-found: error
           retention-days: 30
