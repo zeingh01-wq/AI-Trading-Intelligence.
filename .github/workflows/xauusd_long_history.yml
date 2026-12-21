@@ -30,6 +30,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Reuse previously verified long-history data artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: xauusd-long-history-research
+          repository: ${{ github.repository }}
+          run-id: 50683057480
+          github-token: ${{ github.token }}
+          path: research_output
+        continue-on-error: true
       - name: Restore cached XAUUSD M5 bid history
         uses: actions/cache@v4
         with:
