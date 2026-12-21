@@ -100,7 +100,17 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
             direction = 1 if prior_action == "BUY" else -1
             entry = candle.open * (1 + direction * (half_spread + slippage))
             risk_cash = cash * risk_fraction
-            qty_by_risk = risk_cash / (entry * stop_loss_pct)
+            # Size against the modeled stop fill, including round-trip spread,
+            # slippage, and percentage fees, rather than stop distance alone.
+            planned_stop = entry * (1 - direction * stop_loss_pct)
+            modeled_stop_fill = planned_stop * (1 - direction * (half_spread + slippage))
+            stop_loss_per_unit = (
+                direction * (entry - modeled_stop_fill)
+                + fee_rate * (entry + modeled_stop_fill)
+            )
+            if stop_loss_per_unit <= 0:
+                raise ValueError("Modeled stop risk per unit must be positive")
+            qty_by_risk = risk_cash / stop_loss_per_unit
             qty_by_cash = cash / (entry * (1 + fee_rate))
             qty = min(qty_by_risk, qty_by_cash)
             entry_fee = qty * entry * fee_rate
