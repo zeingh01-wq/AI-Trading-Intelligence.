@@ -30,10 +30,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Download XAUUSD M5 bid history from Dukascopy
+      - name: Restore cached XAUUSD M5 bid history
+        uses: actions/cache@v4
+        with:
+          path: research_output/dukascopy_xauusd_m5_long.csv
+          key: dukascopy-xauusd-m5-bid-2010-2026-v1
+      - name: Download XAUUSD M5 bid history from Dukascopy when cache is absent
         run: |
           mkdir -p research_output
-          npx --yes dukascopy-node@1.52.0 -i xauusd -from 2010-01-01 -to 2026-01-01 -t m5 -p bid -f csv -v -df iso -dir research_output -fn dukascopy_xauusd_m5_long --retries 5 --retry-on-empty --no-fail-after-retries --batch-size 1 --batch-pause 1000 --request-interval 250 --rate-limit-retries 5 --cache
+          if [ ! -s research_output/dukascopy_xauusd_m5_long.csv ]; then
+            npx --yes dukascopy-node@1.52.0 -i xauusd -from 2010-01-01 -to 2026-01-01 -t m5 -p bid -f csv -v -df iso -dir research_output -fn dukascopy_xauusd_m5_long --retries 5 --retry-on-empty --no-fail-after-retries --batch-size 1 --batch-pause 1000 --request-interval 250 --rate-limit-retries 5 --cache
+          else
+            echo 'Using cached Dukascopy XAUUSD M5 history.'
+          fi
           find research_output -maxdepth 1 -type f -name '*dukascopy_xauusd_m5_long*.csv' -print
           test -s research_output/dukascopy_xauusd_m5_long.csv
       - name: Run frozen long-history walk-forward research
