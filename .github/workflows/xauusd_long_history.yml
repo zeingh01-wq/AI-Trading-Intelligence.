@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Prevent duplicate long-running downloads from consuming the same runner capacity.
+concurrency:
+  group: xauusd-long-history-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   long-history:
     runs-on: ubuntu-latest
