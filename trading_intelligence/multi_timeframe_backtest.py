@@ -12,7 +12,7 @@ from .timeframes import _utc
 
 
 def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
-                                 fee_rate=0.0005, spread_bps=2.0,
+                                 fee_rate=0.0, spread_bps=2.0,
                                  slippage_bps=1.0, risk_fraction=0.01,
                                  stop_loss_pct=0.005,
                                  take_profit_pct=0.01):
