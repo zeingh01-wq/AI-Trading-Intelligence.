@@ -42,9 +42,9 @@ def main():
     # The reserved final 20% is never used in this research run.
     warmup, test = 100000, 40000
     scenarios = {
-        "base": {"fee_rate": 0.0005, "spread_bps": 2.0, "slippage_bps": 1.0},
-        "stress_1_5x": {"fee_rate": 0.0005, "spread_bps": 3.0, "slippage_bps": 1.5},
-        "stress_2x": {"fee_rate": 0.0005, "spread_bps": 4.0, "slippage_bps": 2.0},
+        "base": {"fee_rate": 0.0, "spread_bps": 2.0, "slippage_bps": 1.0},
+        "stress_1_5x": {"fee_rate": 0.0, "spread_bps": 3.0, "slippage_bps": 1.5},
+        "stress_2x": {"fee_rate": 0.0, "spread_bps": 4.0, "slippage_bps": 2.0},
     }
     walk = {}
     for name, costs in scenarios.items():
@@ -57,7 +57,7 @@ def main():
     # Development-period baseline is descriptive only; the final holdout is untouched.
     base = run_multi_timeframe_backtest(
         m5, decisions, initial_cash=10000.0,
-        fee_rate=0.0005, spread_bps=2.0, slippage_bps=1.0,
+        fee_rate=0.0, spread_bps=2.0, slippage_bps=1.0,
         risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
     )
     full_metrics = evaluate_performance(base, m5, periods_per_year=252 * 23 * 12)
