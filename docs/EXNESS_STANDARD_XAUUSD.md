@@ -38,7 +38,7 @@ The public Exness page reports a pip size of 0.01; the project does not automati
 ## Backtest policy
 
 - Commission defaults to zero for the selected Standard account based on Exness's published Standard terms; verify account-specific terms and override only if they differ.
-- Historical development scripts and hypothesis screening must use `fee_rate=0.0` for this account profile. Earlier runs using `fee_rate=0.0005` charged a synthetic 0.05% notional fee on each side and are not valid Exness Standard results; retain them only as historical diagnostics, not as broker-calibrated evidence.
+- The `analyze-xauusd` CLI defaults `--fee` to `0.0` for this account profile; enter an explicit non-zero value only if the account terms differ. Historical development scripts and hypothesis screening must also use `fee_rate=0.0`. Earlier runs using `fee_rate=0.0005` charged a synthetic 0.05% notional fee on each side and are not valid Exness Standard results; retain them only as historical diagnostics, not as broker-calibrated evidence.
 - The broker CLI now requires explicit spread and slippage assumptions; no default spread is silently inserted. A fixed spread-bps input is a sensitivity scenario only, not an exact historical Exness spread series. Use time-aligned historical bid/ask data before calling a run broker-calibrated.
 - Slippage must be stressed rather than assumed to be zero.
 - Swaps are currently not modeled by the broker-spec simulator. Avoid claiming overnight PnL is fully broker-accurate until financing is added.
