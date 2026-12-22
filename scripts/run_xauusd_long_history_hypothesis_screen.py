@@ -14,6 +14,9 @@ sys.path.insert(0, str(ROOT))
 from trading_intelligence.market_data import load_xauusd_csv
 from trading_intelligence.hypothesis_comparison import compare_hypotheses
 from trading_intelligence.hypotheses import HYPOTHESIS_REGISTRY
+from trading_intelligence.strategy_candidates import CANDIDATE_REGISTRY, analyze_strategy_candidate
+from trading_intelligence.multi_timeframe_backtest import run_multi_timeframe_backtest
+from trading_intelligence.timeframes import resample_candles
 
 
 SCENARIOS = {
@@ -76,6 +79,86 @@ def main():
             },
         }
 
+
+    # Three newly registered MTF hypotheses. Development-only chronological
+    # folds; the reserved final 20% is not resampled or passed to these rules.
+    m15 = resample_candles(development, "5m", "15m")
+    h1 = resample_candles(development, "5m", "1h")
+    h4 = resample_candles(development, "5m", "4h")
+    warmup, test_size = 100000, 40000
+    mtf_candidates = {}
+    for candidate in CANDIDATE_REGISTRY:
+        decisions = analyze_strategy_candidate(h4, h1, m15, development, candidate)
+        candidate_scenarios = {}
+        for scenario_name, costs in SCENARIOS.items():
+            fold_rows = []
+            for fold_number, start in enumerate(
+                range(warmup, len(development) - test_size + 1, test_size), 1
+            ):
+                end = start + test_size
+                result = run_multi_timeframe_backtest(
+                    development[start:end], decisions[start:end],
+                    initial_cash=10000.0, fee_rate=costs["fee_rate"],
+                    spread_bps=costs["spread_bps"],
+                    slippage_bps=costs["slippage_bps"],
+                    risk_fraction=0.01, stop_loss_pct=0.005,
+                    take_profit_pct=0.01,
+                )
+                wins = sum(t.pnl for t in result.trades if t.pnl > 0)
+                losses = -sum(t.pnl for t in result.trades if t.pnl < 0)
+                fold_rows.append({
+                    "fold": fold_number,
+                    "test_start": development[start].timestamp,
+                    "test_end": development[end-1].timestamp,
+                    "return_pct": result.total_return_pct,
+                    "max_drawdown_pct": result.max_drawdown_pct,
+                    "closed_trades": len(result.trades),
+                    "net_pnl": sum(t.pnl for t in result.trades),
+                    "expectancy_per_trade": (
+                        sum(t.pnl for t in result.trades) / len(result.trades)
+                        if result.trades else None
+                    ),
+                    "profit_factor": wins / losses if losses else (None if wins else 0.0),
+                })
+            total_trades = sum(row["closed_trades"] for row in fold_rows)
+            total_pnl = sum(row["net_pnl"] for row in fold_rows)
+            total_wins = sum(
+                t.pnl for start in range(warmup, len(development) - test_size + 1, test_size)
+                for t in run_multi_timeframe_backtest(
+                    development[start:start+test_size], decisions[start:start+test_size],
+                    initial_cash=10000.0, fee_rate=costs["fee_rate"],
+                    spread_bps=costs["spread_bps"], slippage_bps=costs["slippage_bps"],
+                    risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
+                ).trades if t.pnl > 0
+            )
+            total_losses = -sum(
+                t.pnl for start in range(warmup, len(development) - test_size + 1, test_size)
+                for t in run_multi_timeframe_backtest(
+                    development[start:start+test_size], decisions[start:start+test_size],
+                    initial_cash=10000.0, fee_rate=costs["fee_rate"],
+                    spread_bps=costs["spread_bps"], slippage_bps=costs["slippage_bps"],
+                    risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
+                ).trades if t.pnl < 0
+            )
+            returns = [row["return_pct"] for row in fold_rows]
+            candidate_scenarios[scenario_name] = {
+                "folds": fold_rows,
+                "fold_count": len(fold_rows),
+                "positive_folds": sum(value > 0 for value in returns),
+                "mean_fold_return_pct": sum(returns) / len(returns) if returns else 0.0,
+                "median_fold_return_pct": sorted(returns)[len(returns)//2] if returns else 0.0,
+                "closed_trades": total_trades,
+                "net_pnl": total_pnl,
+                "expectancy_per_trade": total_pnl / total_trades if total_trades else None,
+                "profit_factor": total_wins / total_losses if total_losses else (None if total_wins else 0.0),
+            }
+        mtf_candidates[candidate] = {
+            "family": CANDIDATE_REGISTRY[candidate]["family"],
+            "hypothesis": CANDIDATE_REGISTRY[candidate]["hypothesis"],
+            "parameters": CANDIDATE_REGISTRY[candidate]["parameters"],
+            "walk_forward_by_cost_scenario": candidate_scenarios,
+        }
+
     report = {
         "instrument": "XAUUSD",
         "source": {
@@ -99,6 +182,7 @@ def main():
         },
         "protocol": {
             "candidate_count": len(names),
+        "new_mtf_candidate_count": len(mtf_candidates),
             "candidate_names": names,
             "independent_runs": True,
             "same_risk_and_execution_model": True,
@@ -115,6 +199,7 @@ def main():
             ),
         },
         "cost_scenarios": results,
+        "new_mtf_candidate_walk_forward": mtf_candidates,
         "decision": {
             "status": "SCREEN_ONLY",
             "candidate_approved": False,
