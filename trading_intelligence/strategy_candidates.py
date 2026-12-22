@@ -26,7 +26,7 @@ CANDIDATE_REGISTRY = {
     "mtf_range_reversion": {
         "family": "mean_reversion",
         "hypothesis": "Fade an M15 RSI recovery from an extreme only when H4/H1 are not aligned and M5 confirms reversal.",
-        "parameters": {"rsi_period": 14, "oversold": 30, "overbought": 70},
+        "parameters": {"trend_fast": 10, "trend_slow": 30, "rsi_period": 14, "oversold": 30, "overbought": 70},
     },
 }
 
