@@ -6,6 +6,7 @@ or candidate approval. Parameters are fixed; no optimization is performed.
 """
 import json
 import sys
+from statistics import median
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +93,7 @@ def main():
         candidate_scenarios = {}
         for scenario_name, costs in SCENARIOS.items():
             fold_rows = []
+            all_pnls = []
             for fold_number, start in enumerate(
                 range(warmup, len(development) - test_size + 1, test_size), 1
             ):
@@ -104,6 +106,7 @@ def main():
                     risk_fraction=0.01, stop_loss_pct=0.005,
                     take_profit_pct=0.01,
                 )
+                all_pnls.extend(t.pnl for t in result.trades)
                 wins = sum(t.pnl for t in result.trades if t.pnl > 0)
                 losses = -sum(t.pnl for t in result.trades if t.pnl < 0)
                 fold_rows.append({
@@ -122,35 +125,22 @@ def main():
                 })
             total_trades = sum(row["closed_trades"] for row in fold_rows)
             total_pnl = sum(row["net_pnl"] for row in fold_rows)
-            total_wins = sum(
-                t.pnl for start in range(warmup, len(development) - test_size + 1, test_size)
-                for t in run_multi_timeframe_backtest(
-                    development[start:start+test_size], decisions[start:start+test_size],
-                    initial_cash=10000.0, fee_rate=costs["fee_rate"],
-                    spread_bps=costs["spread_bps"], slippage_bps=costs["slippage_bps"],
-                    risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
-                ).trades if t.pnl > 0
-            )
-            total_losses = -sum(
-                t.pnl for start in range(warmup, len(development) - test_size + 1, test_size)
-                for t in run_multi_timeframe_backtest(
-                    development[start:start+test_size], decisions[start:start+test_size],
-                    initial_cash=10000.0, fee_rate=costs["fee_rate"],
-                    spread_bps=costs["spread_bps"], slippage_bps=costs["slippage_bps"],
-                    risk_fraction=0.01, stop_loss_pct=0.005, take_profit_pct=0.01,
-                ).trades if t.pnl < 0
-            )
             returns = [row["return_pct"] for row in fold_rows]
             candidate_scenarios[scenario_name] = {
                 "folds": fold_rows,
                 "fold_count": len(fold_rows),
                 "positive_folds": sum(value > 0 for value in returns),
                 "mean_fold_return_pct": sum(returns) / len(returns) if returns else 0.0,
-                "median_fold_return_pct": sorted(returns)[len(returns)//2] if returns else 0.0,
+                "median_fold_return_pct": median(returns) if returns else 0.0,
                 "closed_trades": total_trades,
                 "net_pnl": total_pnl,
                 "expectancy_per_trade": total_pnl / total_trades if total_trades else None,
-                "profit_factor": total_wins / total_losses if total_losses else (None if total_wins else 0.0),
+                "profit_factor": (
+                    sum(p for p in all_pnls if p > 0) /
+                    -sum(p for p in all_pnls if p < 0)
+                    if any(p < 0 for p in all_pnls)
+                    else (None if any(p > 0 for p in all_pnls) else 0.0)
+                ),
             }
         mtf_candidates[candidate] = {
             "family": CANDIDATE_REGISTRY[candidate]["family"],
