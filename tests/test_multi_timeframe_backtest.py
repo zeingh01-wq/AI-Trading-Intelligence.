@@ -125,6 +125,33 @@ class MultiTimeframeBacktestTests(unittest.TestCase):
         estimated_risk = trade.quantity * modeled_loss_per_unit
         self.assertLessEqual(estimated_risk, 10000 * risk_fraction + 1e-8)
 
+    def test_open_position_equity_includes_estimated_exit_costs(self):
+        candles, decisions = fixture([
+            (100, 101, 99, 100),
+            (100, 101, 99, 100),
+            (100, 101, 99, 100),
+        ])
+        decisions[0]["action"] = "BUY"
+        fee_rate, spread_bps, slippage_bps = 0.001, 20, 10
+        result = run_multi_timeframe_backtest(
+            candles, decisions, fee_rate=fee_rate,
+            spread_bps=spread_bps, slippage_bps=slippage_bps,
+            stop_loss_pct=0.10, take_profit_pct=0.50,
+        )
+        trade = result.trades[0]
+        half_spread = spread_bps / 20000
+        slippage = slippage_bps / 10000
+        liquidation = candles[1].close * (1 - half_spread - slippage)
+        entry_fee = trade.quantity * trade.entry_price * fee_rate
+        expected_equity = (
+            result.initial_cash - entry_fee
+            + (liquidation - trade.entry_price) * trade.quantity
+            - trade.quantity * liquidation * fee_rate
+        )
+        self.assertAlmostEqual(
+            result.equity_curve[1]["equity"], expected_equity, places=8
+        )
+
     def test_default_commission_is_zero_for_selected_standard_profile(self):
         candles, decisions = fixture([
             (100, 101, 99, 100),
