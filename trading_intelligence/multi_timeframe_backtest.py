@@ -155,9 +155,17 @@ def run_multi_timeframe_backtest(candles, decisions, initial_cash=10000.0,
 
         equity = cash
         if position is not None:
-            equity += position["direction"] * (
-                candle.close - position["entry"]
-            ) * position["qty"]
+            # Mark open positions at an estimated immediate liquidation fill,
+            # including the exit-side spread, slippage, and percentage fee.
+            direction = position["direction"]
+            liquidation_price = candle.close * (
+                1 - direction * (half_spread + slippage)
+            )
+            liquidation_fee = position["qty"] * liquidation_price * fee_rate
+            equity += (
+                direction * (liquidation_price - position["entry"])
+                * position["qty"] - liquidation_fee
+            )
         curve.append({"timestamp": candle.timestamp, "equity": equity})
 
     # Realize any remaining position at the final available close.
