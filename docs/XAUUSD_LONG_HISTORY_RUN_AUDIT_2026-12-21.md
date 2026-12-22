@@ -60,3 +60,8 @@ Important: this is a coarse M5 proxy screen, not full implementations of the use
 5. Freeze candidate code, parameters, risk, costs, and statistical plan before opening the reserved 20% once.
 
 No parameter optimization or holdout access is authorized by this audit.
+
+
+## Position-sizing interpretation
+
+The multi-timeframe simulator sets quantity to the minimum of (a) the 1% equity stop-risk budget and (b) a fully-funded notional cap of available cash. It does not model broker leverage or margin. With the current 0.5% stop and the base spread/slippage assumptions, the cash/notional cap is expected to bind before the nominal 1% risk budget; therefore "1% risk_fraction" is a maximum sizing input, not proof that each trade risks 1% of equity. The actual modeled stop risk should be reported explicitly before comparing this backtest with a leveraged Exness account. This is a model-scope limitation, not a reason to increase leverage or change strategy rules.
