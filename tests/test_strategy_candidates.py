@@ -46,14 +46,14 @@ class StrategyCandidateTests(unittest.TestCase):
         m5 = make_m5(4000)
         prefix = m5[:3000]
         full_sets = (
-            resample_candles(m5, "5m", "15m"),
-            resample_candles(m5, "5m", "1h"),
             resample_candles(m5, "5m", "4h"),
+            resample_candles(m5, "5m", "1h"),
+            resample_candles(m5, "5m", "15m"),
         )
         prefix_sets = (
-            resample_candles(prefix, "5m", "15m"),
-            resample_candles(prefix, "5m", "1h"),
             resample_candles(prefix, "5m", "4h"),
+            resample_candles(prefix, "5m", "1h"),
+            resample_candles(prefix, "5m", "15m"),
         )
         for name in CANDIDATE_REGISTRY:
             full = analyze_strategy_candidate(*full_sets, m5, name)
