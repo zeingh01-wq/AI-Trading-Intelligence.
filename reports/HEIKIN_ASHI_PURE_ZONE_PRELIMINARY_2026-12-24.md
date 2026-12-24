@@ -15,19 +15,33 @@
 | 2 candle buy | 40,149 | 50.04% | 0.001 R |
 | 2 candle sell | 39,861 | 49.54% | -0.009 R |
 
+Two-candle overall confidence intervals include 50% (naive Wilson intervals): buy 49.54%–50.53%; sell 49.05%–50.04%. These intervals do not adjust for serial dependence.
+
+## Most interesting exploratory subgroup
+
+When the zone is formed from the first two consecutive Pure candle bodies, but the originating run continues for at least three same-direction Pure candles:
+
+| Direction | Zones | 1R success | Gross expectancy |
+|---|---:|---:|---:|
+| Buy | 23,469 | 51.41% | +0.028 R |
+| Sell | 23,128 | 51.30% | +0.026 R |
+
+Naive Wilson intervals are 50.76%–52.06% for buy and 50.65%–51.95% for sell. This is a candidate for further testing, not proof of an edge: the expectancy is small, gross before costs, and the intervals do not account for clustered market episodes. It must survive chronological subperiod and independent validation tests.
+
 ## Preliminary interpretation
 
 - One-candle zones are negative at 1R before costs in both directions.
-- Two-candle zones are near breakeven before costs: buy is slightly positive (+0.001 R) and sell is negative (-0.009 R); confidence intervals include 50% and there is no broker cost model. These are not evidence of a tradable edge.
-- Within two-candle zones, higher-timeframe SMA alignment shows little or no improvement; the high tick-volume subgroup does not show a reliable uplift.
-- A three-or-more Pure candle run and wider zones show modestly better raw hit rates in some subgroups, but subgroup mining is exploratory and needs independent validation.
+- Two-candle zones overall are near breakeven before costs, not sufficiently strong to trade.
+- The three-plus consecutive Pure run is the clearest early differentiator inside the two-candle-zone sample. This is exploratory and may be a regime or overlap effect.
+- Higher-timeframe SMA alignment shows little or no improvement inside two-candle zones; the high tick-volume subgroup does not show a reliable uplift.
+- Wider zones have slightly better 1R hit rates in some subgroups, but this relationship needs controls for zone size, volatility and reward/risk geometry.
 
 ## Outcome and execution assumptions
 
 - Pure is defined on completed Heikin Ashi bars with zero corresponding wick within 1e-9 price units.
 - Zone variants: real OHLC body of the first Pure candle, or union of the first two same-direction Pure candle bodies.
 - A retest requires a prior 0.5 ATR favorable departure and then a return to the zone within 300 M5 bars. Entry is at the near zone edge; stop is beyond the far edge by 0.1 ATR. Outcomes are checked for 0.5R, 1R, 1.5R and 2R over 48 bars; ambiguous same-bar events are stop-first.
-- Reported expectancy is gross before spread, slippage, commission, swaps, and account-specific execution. Wilson intervals are naive binomial intervals and do not correct for serial dependence.
+- Reported expectancy is gross before spread, slippage, commission, swaps, and account-specific execution.
 
 ## Limitations and decision
 
@@ -35,9 +49,10 @@
 - Dukascopy bid OHLCV; not Exness execution data.
 - Tick volume is an activity proxy, not centralized traded volume or order-book depth.
 - Fixed event-study entry/stop/target conventions are research operationalizations, not confirmed user execution rules.
-- Overlapping episodes are conservatively clustered by 12-bar origin bins.
-- All reported expectancy is gross before spread, slippage, commission, swap, margin, or currency conversion; no broker cost model is applied.
+- Overlapping episodes are conservatively clustered by 12-bar origin bins; residual serial dependence remains.
+- Wilson intervals are naive binomial intervals and do not correct for serial dependence.
+- All reported expectancy is gross before trading costs; no broker cost model is applied.
 - No final holdout data used.
-- Feature group differences are descriptive, not causal or validated predictive evidence.
+- Feature differences are descriptive, not causal or validated predictive evidence.
 
-**Decision: no strategy approval.** The study is XAUUSD M5 only; it does not establish performance on other instruments or timeframes. Next step is robustness testing by chronological subperiod, time/session, market regime, retest count and stricter episode clustering, then an independent feed only after the existing feed consistency gate is satisfied. The final holdout must remain untouched until all definitions and candidates are frozen.
+**Decision: no strategy approval.** The only candidate worth deeper development at this stage is the two-candle zone plus a run of at least three consecutive Pure candles. Next steps are chronological subperiod tests, regime/session controls, stricter event clustering, cost sensitivity, and independent feed validation. The final holdout must remain untouched until all definitions and candidates are frozen.
