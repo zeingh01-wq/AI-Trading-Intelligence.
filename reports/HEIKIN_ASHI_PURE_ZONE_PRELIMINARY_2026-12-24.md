@@ -17,24 +17,25 @@
 
 Two-candle overall confidence intervals include 50% (naive Wilson intervals): buy 49.54%–50.53%; sell 49.05%–50.04%. These intervals do not adjust for serial dependence.
 
-## Most interesting exploratory subgroup
+## Strongest early differentiator: three or more consecutive Pure candles
 
-When the zone is formed from the first two consecutive Pure candle bodies, but the originating run continues for at least three same-direction Pure candles:
+The most notable split so far is the length of the same-direction Pure run. A run of at least three Pure candles has a much higher 1R hit rate than a run of only one or two candles.
 
-| Direction | Zones | 1R success | Gross expectancy |
-|---|---:|---:|---:|
-| Buy | 23,469 | 51.41% | +0.028 R |
-| Sell | 23,128 | 51.30% | +0.026 R |
+| Zone construction | Direction | Zones | 1R success | Gross expectancy |
+|---|---|---:|---:|---:|
+| First candle body | Buy | 20,618 | 54.93% | +0.099 R |
+| First candle body | Sell | 20,199 | 55.06% | +0.101 R |
+| First two bodies | Buy | 23,469 | 51.41% | +0.028 R |
+| First two bodies | Sell | 23,128 | 51.30% | +0.026 R |
 
-Naive Wilson intervals are 50.76%–52.06% for buy and 50.65%–51.95% for sell. This is a candidate for further testing, not proof of an edge: the expectancy is small, gross before costs, and the intervals do not account for clustered market episodes. It must survive chronological subperiod and independent validation tests.
+This makes the **three-plus Pure run** the leading candidate feature for the next research stage. It is not yet a proven edge: expectancy is gross before costs, zones overlap in market time, and naive Wilson intervals do not correct for dependence. The result must be repeated across chronological subperiods and independent data before being trusted.
 
-## Preliminary interpretation
+## Other findings so far
 
-- One-candle zones are negative at 1R before costs in both directions.
-- Two-candle zones overall are near breakeven before costs, not sufficiently strong to trade.
-- The three-plus consecutive Pure run is the clearest early differentiator inside the two-candle-zone sample. This is exploratory and may be a regime or overlap effect.
-- Higher-timeframe SMA alignment shows little or no improvement inside two-candle zones; the high tick-volume subgroup does not show a reliable uplift.
-- Wider zones have slightly better 1R hit rates in some subgroups, but this relationship needs controls for zone size, volatility and reward/risk geometry.
+- Higher-timeframe SMA trend alignment adds little or no improvement inside the two-candle sample.
+- The high tick-volume subgroup does not show a consistent meaningful improvement; tick volume is only an activity proxy.
+- Wider zones sometimes have better hit rates, but zone width, stop distance, volatility and reward/risk geometry are intertwined. This needs controlled analysis, not a simple filter rule.
+- Overall, one-candle and two-candle samples remain negative or approximately flat at 1R before costs. The improvement is concentrated in the three-plus Pure run subgroup.
 
 ## Outcome and execution assumptions
 
@@ -55,4 +56,4 @@ Naive Wilson intervals are 50.76%–52.06% for buy and 50.65%–51.95% for sell.
 - No final holdout data used.
 - Feature differences are descriptive, not causal or validated predictive evidence.
 
-**Decision: no strategy approval.** The only candidate worth deeper development at this stage is the two-candle zone plus a run of at least three consecutive Pure candles. Next steps are chronological subperiod tests, regime/session controls, stricter event clustering, cost sensitivity, and independent feed validation. The final holdout must remain untouched until all definitions and candidates are frozen.
+**Decision: no strategy approval.** The first candidate for deeper development is a zone originating from a Pure candle when the same-direction Pure run reaches at least three candles. Next steps are chronological subperiod tests, session/regime controls, stricter episode clustering, cost sensitivity, and independent feed validation. The final holdout must remain untouched until all definitions and candidates are frozen.
