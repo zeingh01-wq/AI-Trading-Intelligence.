@@ -1,0 +1,47 @@
+name: Heikin Ashi Pure zone development study
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/run_heikin_ashi_pure_zone_study.py'
+      - 'tests/test_heikin_ashi_pure_zone.py'
+      - '.github/workflows/heikin_ashi_pure_zone_study.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Download previously verified long-history artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: xauusd-long-history-research
+          repository: ${{ github.repository }}
+          run-id: 50964873004
+          github-token: ${{ github.token }}
+          path: research_input
+      - name: Run Heikin Ashi Pure zone event study on development segment only
+        run: |
+          python scripts/run_heikin_ashi_pure_zone_study.py \
+            --csv research_input/dukascopy_xauusd_m5_long.csv \
+            --out research_output
+      - name: Upload zone-level research results
+        uses: actions/upload-artifact@v4
+        with:
+          name: heikin-ashi-pure-zone-study
+          path: |
+            research_output/ha_pure_zone_report.json
+            research_output/ha_pure_zone_events.csv
+          if-no-files-found: error
+          retention-days: 30
